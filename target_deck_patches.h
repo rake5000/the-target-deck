@@ -1,0 +1,31 @@
+/* Existing checked instruction patch implementation. Rake5000. */
+static const unsigned char expected[20] = {
+    0x45,0x85,0xc0,0x74,0x0f,0x45,0x3b,0xe0,0x45,0x0f,
+    0x4c,0xc4,0x45,0x8b,0xe0,0x44,0x89,0x44,0x24,0x54
+};
+// Runs at the daily-count decision, preserving the original cap logic.
+// maxMissionsPerDay=203 is this add-on's opt-in marker (minimum 2, maximum 3).
+// All registers except the original r8/r12 outputs are preserved; no calls.
+static const unsigned char body[] = {
+    // Marker 303: exactly three; marker 203 retains the existing 2-3 rule.
+    0x41,0x81,0xf8,0x2f,0x01,0x00,0x00, // cmp r8d,303
+    0x75,0x08,                         // jne existing policy
+    0x41,0xbc,0x03,0x00,0x00,0x00,     // mov r12d,3
+    0xeb,0x15,                         // skip 203 policy to original cap logic
+    0x41,0x81,0xf8,0xcb,0x00,0x00,0x00, // cmp r8d,203
+    0x75,0x0c,                         // jne original
+    0x41,0x83,0xfc,0x02,               // cmp r12d,2
+    0x7d,0x06,                         // jge original
+    0x41,0xbc,0x02,0x00,0x00,0x00,     // mov r12d,2
+    0x45,0x85,0xc0,0x74,0x0f,0x45,0x3b,0xe0,0x45,0x0f,
+    0x4c,0xc4,0x45,0x8b,0xe0,0x44,0x89,0x44,0x24,0x54
+};
+static void jump_to(unsigned char *out, const void *to) {
+    const unsigned char op[6] = {0xff,0x25,0,0,0,0};
+    uintptr_t p = (uintptr_t)to;
+    memcpy(out, op, 6); memcpy(out + 6, &p, 8);
+}
+static bool read_at(const void *from, void *out, SIZE_T n) {
+    SIZE_T actual = 0;
+    return ReadProcessMemory(GetCurrentProcess(), from, out, n, &actual) && actual == n;
+}

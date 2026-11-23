@@ -1,0 +1,45 @@
+from pathlib import Path
+import ctypes as C
+folder = Path(__file__).parent
+dll = C.CDLL(str(folder / 'build/test_intel.dll'))
+dll.run_intel_tests.argtypes = [C.c_uint32, C.c_int]
+dll.run_intel_tests.restype = C.c_int
+cases = 0
+for seed in range(1, 151):
+    for mode in range(3):
+        line = dll.run_intel_tests(seed, mode)
+        assert not line, f'seed {seed}, mode {mode}, C assertion at line {line}'
+        cases += 1
+print(f'PASS: {cases} native policy simulations over 8 weeks each; capture guarantees, refusal, wins/failures, reloads, continuation, unique files/pins, reward scope, other tours.')
+
+dll.run_repair_tests.restype = C.c_int
+line=dll.run_repair_tests()
+assert not line, f'reward repair regression at C line {line}'
+print('PASS: zero-reward random abductions repaired before rendering; existing rewards, completed missions, other objectives, countdowns, intel balance and other tours preserved; repeat pass makes no writes.')
+
+dll.run_ironman_tests.restype = C.c_int
+line=dll.run_ironman_tests()
+assert not line, f'Ironman reward regression at C line {line}'
+print('PASS: Ironman target honors doubled to 2; normal targets 1; legacy and hidden targets repaired; completed rewards, intel, countdowns, reserve recognition and other tours preserved; no repeated doubling.')
+
+for name in ['run_size_migration_tests', 'run_footprint_tests']:
+    test=getattr(dll,name);test.restype=C.c_int
+    line=test()
+    assert not line, f'{name} failed at C line {line}'
+print('PASS: 60/30/10 quotas, weekly compact apartment, 1024m2 pool, larger non-repeating locked targets, old-reserve migration and final-area guard (including unrestricted side lengths).')
+
+dll.run_optional_flag_tests.restype=C.c_int
+line=dll.run_optional_flag_tests()
+assert not line, f'optional flag regression at C line {line}'
+print('PASS: intel cost identifies targets independently of flags/reward/danger; existing targets normalized without dates/reward/balance changes; other campaigns untouched.')
+
+if hasattr(dll,'run_native_adapter_tests'):
+    dll.run_native_adapter_tests.restype=C.c_int
+    line=dll.run_native_adapter_tests()
+    assert not line, f'native adapter regression at C line {line}'
+    print('PASS: managed pre/original/post ordering; heap-backed generation lifetime; caller outputs preserved; render mask restored; next-day post; ProcGenScratch 303 tour; unrelated tours pass through.')
+
+dll.run_schedule_shortfall_tests.restype=C.c_int
+line=dll.run_schedule_shortfall_tests()
+assert not line, f"shortfall repair assertion at C line {line}"
+print("PASS: empty, truncated and one-per-day engine schedules receive 2 ordinary missions per day, capture guarantees, valid templates and bounded allocation.")

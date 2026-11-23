@@ -1,0 +1,422 @@
+[
+  {
+    "file": "data/maps_random/BPRE_Small1.xml",
+    "hash": 474496766,
+    "family": 234184913,
+    "area": 660,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small1_NIGHT.xml",
+    "hash": 2892080009,
+    "family": 234184913,
+    "area": 660,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small2.xml",
+    "hash": 1817034755,
+    "family": 183852056,
+    "area": 432,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small2_NIGHT.xml",
+    "hash": 1988850644,
+    "family": 183852056,
+    "area": 432,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small3.xml",
+    "hash": 498171184,
+    "family": 200629675,
+    "area": 528,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small3_NIGHT.xml",
+    "hash": 3179916282,
+    "family": 200629675,
+    "area": 528,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small4.xml",
+    "hash": 973944708,
+    "family": 284517770,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small4_NIGHT.xml",
+    "hash": 4235864877,
+    "family": 284517770,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small5.xml",
+    "hash": 647623328,
+    "family": 301295389,
+    "area": 420,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/BPRE_Small5_NIGHT.xml",
+    "hash": 531152337,
+    "family": 301295389,
+    "area": 420,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 10,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/ProcGenScratch.xml",
+    "hash": 2418276147,
+    "family": 1753027153,
+    "area": 528,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 14,
+    "weight": 12
+  },
+  {
+    "file": "data/maps_random/RMG_exchange.xml",
+    "hash": 500741578,
+    "family": 3362031223,
+    "area": 800,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/RMG_large_apartment.xml",
+    "hash": 2433337116,
+    "family": 1978215820,
+    "area": 600,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/alltogethernow_rmg.xml",
+    "hash": 3478437140,
+    "family": 2240148255,
+    "area": 252,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/alltogethernow_tft_rmg.xml",
+    "hash": 3478437140,
+    "family": 2240148255,
+    "area": 252,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/gatecrashers_rmg.xml",
+    "hash": 1299463802,
+    "family": 1074466226,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/gatecrashers_tft_et_rmg.xml",
+    "hash": 2678673582,
+    "family": 1074466226,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/gatecrashers_tft_rmg.xml",
+    "hash": 1299463802,
+    "family": 1074466226,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/house_medium1.xml",
+    "hash": 2425056110,
+    "family": 829233622,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/house_small_1.xml",
+    "hash": 1183797471,
+    "family": 2440247087,
+    "area": 600,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/house_w_yard_1.xml",
+    "hash": 233331381,
+    "family": 3140426086,
+    "area": 600,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/killingtime_rmg.xml",
+    "hash": 3584816224,
+    "family": 2508352575,
+    "area": 576,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/killingtime_tft_rmg.xml",
+    "hash": 3584816224,
+    "family": 2508352575,
+    "area": 576,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/knivesinthedark_rmg.xml",
+    "hash": 4098179853,
+    "family": 3264180894,
+    "area": 320,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/knivesinthedark_tft_rmg.xml",
+    "hash": 4098179853,
+    "family": 3264180894,
+    "area": 320,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/pathtosuckless_rmg.xml",
+    "hash": 2540961637,
+    "family": 3156659581,
+    "area": 216,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/pathtosuckless_tft_rmg.xml",
+    "hash": 2540961637,
+    "family": 3156659581,
+    "area": 216,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/random_apts.xml",
+    "hash": 3601390182,
+    "family": 2377659295,
+    "area": 540,
+    "bucket": 0,
+    "apartment": 1,
+    "flags": 14,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/random_apts_custom.xml",
+    "hash": 2308952430,
+    "family": 1587534075,
+    "area": 900,
+    "bucket": 2,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/random_apts_small.xml",
+    "hash": 3389466724,
+    "family": 4094363479,
+    "area": 540,
+    "bucket": 0,
+    "apartment": 1,
+    "flags": 14,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/random_court2.xml",
+    "hash": 2955240123,
+    "family": 1482805680,
+    "area": 704,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/random_house3.xml",
+    "hash": 3619366765,
+    "family": 1705507286,
+    "area": 720,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/randomcheckpointsmall.xml",
+    "hash": 1121198050,
+    "family": 2288334811,
+    "area": 864,
+    "bucket": 2,
+    "apartment": 0,
+    "flags": 14,
+    "weight": 6
+  },
+  {
+    "file": "data/maps_random/rescueatdawn_rmg.xml",
+    "hash": 3311898744,
+    "family": 386604222,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/rescueatdawn_tft_rmg.xml",
+    "hash": 3947534054,
+    "family": 386604222,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/rescueatdusk_tft_rmg.xml",
+    "hash": 3145169549,
+    "family": 386604222,
+    "area": 640,
+    "bucket": 1,
+    "apartment": 0,
+    "flags": 1,
+    "weight": 2
+  },
+  {
+    "file": "data/maps_random/vipersnest_rmg.xml",
+    "hash": 2977369388,
+    "family": 2787644855,
+    "area": 576,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/vipersnest_tft_rmg.xml",
+    "hash": 2977369388,
+    "family": 2787644855,
+    "area": 576,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/whywefight_rmg.xml",
+    "hash": 3282802541,
+    "family": 3094881576,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/whywefight_rmg2.xml",
+    "hash": 1548158697,
+    "family": 2132961262,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/whywefight_tft_rmg.xml",
+    "hash": 1957741865,
+    "family": 3094881576,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  },
+  {
+    "file": "data/maps_random/whywefight_tft_rmg2.xml",
+    "hash": 389860204,
+    "family": 2132961262,
+    "area": 504,
+    "bucket": 0,
+    "apartment": 0,
+    "flags": 2,
+    "weight": 3
+  }
+]
