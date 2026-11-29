@@ -14,9 +14,9 @@ def array(name):
 expected, body = array('expected'), array('body')
 if len(sys.argv) > 1:
     game = Path(sys.argv[1]).read_bytes()
-    assert game[0x17ed0 - 0xc00:0x17ee4 - 0xc00] == expected
+    assert game[0x19910 - 0xc00:0x19923 - 0xc00] == expected
     pe = struct.unpack_from('<I', game, 0x3c)[0]
-    assert struct.unpack_from('<I', game, pe + 8)[0] == 0x68cb9cfb
+    assert struct.unpack_from('<I', game, pe + 8)[0] == 0x6b0b39d0
     print('PASS: daily-count patch matches the supplied game executable.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)
@@ -39,11 +39,11 @@ def executable(code):
 
 try:
     stub = executable(body + b'\xc3')
-    # Save r12; set the exact live register inputs; call the actual machine-code
-    # thunk; return both its r12 count and the count written to the stack slot.
-    wrapper = bytes.fromhex('41 54 48 83 ec 60 41 89 d0 41 89 cc 44 89 64 24 4c 48 b8')
+    # Save ebx; set the exact live register inputs; call the actual machine-code
+    # thunk; return both its ebx count and the count written to the stack slot.
+    wrapper = bytes.fromhex('53 48 83 ec 60 41 89 d0 89 cb 89 5c 24 48 48 b8')
     wrapper += struct.pack('<Q', stub)
-    wrapper += bytes.fromhex('ff d0 44 89 e0 8b 54 24 4c c1 e2 08 09 d0 48 83 c4 60 41 5c c3')
+    wrapper += bytes.fromhex('ff d0 89 d8 8b 54 24 48 c1 e2 08 09 d0 48 83 c4 60 5b c3')
     function = C.CFUNCTYPE(C.c_int, C.c_int, C.c_int)(executable(wrapper))
     cases = 0
     for cap in [0, 1, 2, 3, 4, 203, 303, 999]:

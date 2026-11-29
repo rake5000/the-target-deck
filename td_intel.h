@@ -1,14 +1,15 @@
 /* THE TARGET DECK intel rules. Author: Rake5000.
- * Layouts checked against the shipped x64 PDB, game build 0x68cb9cfb.
+ * Layouts checked against the shipped x64 PDB, game build 0x6b0b39d0.
  * All campaign state uses the engine's existing serialized fields.
  */
 #include <stddef.h>
 #include <limits.h>
 #pragma pack(push, 4)
-typedef struct { uint32_t seed, hash, scenarios; int density; uint32_t enemies, location; } TdRmg;
+typedef struct { uint32_t seed, hash, scenarios; int density; uint64_t enemies; uint32_t location, padding; } TdRmg;
 typedef struct {
     int x, y, day, validity; char file[128];
     unsigned char optional, padding[3]; int parent, reward, amount, intel;
+    uint32_t rmg_padding;
     TdRmg rmg;
 } TdMap;
 typedef struct { unsigned char bytes[0x260]; } TdResult;
@@ -20,9 +21,9 @@ typedef struct {
 } TdProgress;
 typedef struct {
     char file[128]; uint32_t hash; int location;
-    unsigned char procedural, padding[3]; TdRmg rmg;
+    unsigned char procedural, padding[7]; TdRmg rmg;
     int first, last, weight; unsigned char duplicates, padding2[3];
-    int day; unsigned char optional, padding3[3]; int parent;
+    int day; unsigned char optional, padding3[3]; int parent; uint32_t tail_padding;
 } TdMission;
 typedef struct { int x,y,width,height; uint32_t name,description; } TdLocation;
 
@@ -31,11 +32,13 @@ typedef struct {
     TdMission *missions; int mission_count, maximum;
 } TdStructure;
 #pragma pack(pop)
-_Static_assert(sizeof(TdMap) == 0xbc, "progress map layout");
-_Static_assert(sizeof(TdMission) == 0xc0, "mission definition layout");
+_Static_assert(sizeof(TdRmg) == 0x20 && offsetof(TdRmg, enemies) == 0x10, "random map settings layout");
+_Static_assert(offsetof(TdMission, rmg) == 0x90 && offsetof(TdMission, first) == 0xb0, "mission RMG layout");
+_Static_assert(sizeof(TdMap) == 0xc8, "progress map layout");
+_Static_assert(sizeof(TdMission) == 0xd0, "mission definition layout");
 _Static_assert(sizeof(TdStructure) == 0x40, "structure layout");
 _Static_assert(offsetof(TdProgress, maps) == 0xa8, "progress pointer layout");
-_Static_assert(offsetof(TdMap, rmg) == 0xa4, "RMG layout");
+_Static_assert(offsetof(TdMap, rmg) == 0xa8, "RMG layout");
 _Static_assert(sizeof(TdProgress) == 0xd0, "campaign layout");
 
 enum { TD_HIDDEN = 1000000, TD_RESERVES = 7 };
