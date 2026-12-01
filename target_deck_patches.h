@@ -1,4 +1,4 @@
-/* Version 1.13 daily scheduler uses ebx and [rsp+0x50]. */
+/* Version 1.14 daily scheduler uses ebx and [rsp+0x50]. */
 static const unsigned char expected[] = {
     0x45,0x85,0xc0,             // test r8d,r8d
     0x74,0x0e,                  // skip cap when zero

@@ -1,11 +1,22 @@
 /* THE TARGET DECK intel rules. Author: Rake5000.
- * Layouts checked against the shipped x64 PDB, game build 0x6b0b39d0.
+ * Layouts checked against the shipped x64 PDB, game build 0x6b0f18c3.
  * All campaign state uses the engine's existing serialized fields.
  */
 #include <stddef.h>
 #include <limits.h>
 #pragma pack(push, 4)
-typedef struct { uint32_t seed, hash, scenarios; int density; uint64_t enemies; uint32_t location, padding; } TdRmg;
+/* DK2 1.14 only: explicit padding matches the native ABI. */
+typedef struct {
+    uint32_t seed, hash, scenarios; int density;
+    uint32_t enemy_group, location;
+    unsigned char has_legacy_filter, padding[7];
+    uint64_t legacy_filter;
+} TdRmg;
+typedef struct {
+    int capacity; uint32_t padding;
+    uint32_t *items; int count;
+    unsigned char user_memory, tail[3];
+} TdEnemyGroups;
 typedef struct {
     int x, y, day, validity; char file[128];
     unsigned char optional, padding[3]; int parent, reward, amount, intel;
@@ -21,7 +32,7 @@ typedef struct {
 } TdProgress;
 typedef struct {
     char file[128]; uint32_t hash; int location;
-    unsigned char procedural, padding[7]; TdRmg rmg;
+    unsigned char procedural, padding[7]; TdRmg rmg; TdEnemyGroups enemy_groups;
     int first, last, weight; unsigned char duplicates, padding2[3];
     int day; unsigned char optional, padding3[3]; int parent; uint32_t tail_padding;
 } TdMission;
@@ -32,10 +43,16 @@ typedef struct {
     TdMission *missions; int mission_count, maximum;
 } TdStructure;
 #pragma pack(pop)
-_Static_assert(sizeof(TdRmg) == 0x20 && offsetof(TdRmg, enemies) == 0x10, "random map settings layout");
-_Static_assert(offsetof(TdMission, rmg) == 0x90 && offsetof(TdMission, first) == 0xb0, "mission RMG layout");
-_Static_assert(sizeof(TdMap) == 0xc8, "progress map layout");
-_Static_assert(sizeof(TdMission) == 0xd0, "mission definition layout");
+_Static_assert(sizeof(TdRmg) == 0x28 && offsetof(TdRmg, enemy_group) == 0x10 &&
+    offsetof(TdRmg, location) == 0x14 && offsetof(TdRmg, has_legacy_filter) == 0x18 &&
+    offsetof(TdRmg, legacy_filter) == 0x20, "random map settings layout");
+_Static_assert(sizeof(TdEnemyGroups) == 0x18 && offsetof(TdEnemyGroups, items) == 8 &&
+    offsetof(TdEnemyGroups, count) == 16 && offsetof(TdEnemyGroups, user_memory) == 20, "enemy group list layout");
+_Static_assert(offsetof(TdMission, rmg) == 0x90 && offsetof(TdMission, enemy_groups) == 0xb8 &&
+    offsetof(TdMission, first) == 0xd0 && offsetof(TdMission, parent) == 0xe8, "mission layout");
+_Static_assert(sizeof(TdMap) == 0xd0, "progress map layout");
+_Static_assert(sizeof(TdMission) == 0xf0, "mission definition layout");
+_Static_assert(sizeof(TdResult) == 0x260, "result stride");
 _Static_assert(sizeof(TdStructure) == 0x40, "structure layout");
 _Static_assert(offsetof(TdProgress, maps) == 0xa8, "progress pointer layout");
 _Static_assert(offsetof(TdMap, rmg) == 0xa8, "RMG layout");
@@ -50,6 +67,17 @@ static TdGenerate td_generate_original;
 static TdNext td_next_original;
 static TdRewards td_rewards_original;
 static TdFilename td_filename;
+typedef uint32_t (*TdPickGroup)(const uint32_t *, int, uint32_t);
+static TdPickGroup td_pick_group;
+static void td_bind_enemy_group(TdRmg *rmg, const TdEnemyGroups *groups) {
+    /* Match vanilla new-map selection: use the chosen template list and
+     * final seed, not the pre-rebinding template's RMG settings. Legacy
+     * filter state is retained on untouched saved maps only. */
+    rmg->enemy_group=td_pick_group(groups->items,groups->count,rmg->seed);
+    rmg->has_legacy_filter=0;
+    rmg->legacy_filter=0;
+    memset(rmg->padding,0,sizeof(rmg->padding));
+}
 
 static bool td_ours(const TdProgress *p) {
     return p && p->type == 0 && memchr(p->file, 0, 128) &&
@@ -65,7 +93,8 @@ static uint32_t td_hash(const char *s) {
     while (*s) { h ^= (unsigned char)*s++; h *= 16777619u; }
     return h;
 }
-/* Results are a packed, filename-hashed list, not parallel to maps. */
+/* Results are a packed list, not parallel to maps. Offset 0x200 is
+ * StaticString<512>::m_hash (not the separate mapFileHash at 0x204). */
 static bool td_played(const TdProgress *p, const TdMap *m) {
     uint32_t hash = td_hash(m->file);
     if (!p->results || !hash) return false;
@@ -155,6 +184,7 @@ static void td_bind(TdProgress *p,TdMap *map,const TdMission *source,bool captur
     const TdPoolEntry *e=td_meta_file(source->file);uint32_t location=map->rmg.location;
     map->rmg=source->rmg;map->rmg.seed=td_seed(p);map->rmg.hash=e->hash;
     map->rmg.location=location;
+    td_bind_enemy_group(&map->rmg,&source->enemy_groups);
     map->rmg.density=locked ? 10 : source->rmg.density+p->difficulty;
     if (capture) map->rmg.scenarios=8;
     if (locked) map->rmg.scenarios=2;
@@ -230,10 +260,33 @@ static void td_apartment_objectives(TdProgress *p,int start) {
 typedef struct {
     TdProgress *p; TdStructure *source,config; TdLocation scheduling_area;
     int *saved_dates,saved_count;
-    TdMission filtered[512]; int mode,start,first_day;
+    TdMission filtered[512]; int mode,start,first_day,filtered_count;
 } TdGenerationContext;
+/* The scheduler borrows the config for the call. Give each filtered
+ * record its own backing allocation, marked user memory for the native
+ * list; free it ourselves, never through the game allocator. */
+static bool td_clone_mission(TdMission *out,const TdMission *in) {
+    const TdEnemyGroups *g=&in->enemy_groups;
+    if(g->count<0 || g->capacity<g->count || (g->count && !g->items)) return false;
+    memcpy(out,in,offsetof(TdMission,enemy_groups));
+    memcpy(&out->first,&in->first,sizeof(*out)-offsetof(TdMission,first));
+    memset(&out->enemy_groups,0,sizeof(out->enemy_groups));
+    if(g->count) {
+        size_t bytes=(size_t)g->count*sizeof(uint32_t);
+        out->enemy_groups.items=malloc(bytes);
+        if(!out->enemy_groups.items) return false;
+        memcpy(out->enemy_groups.items,g->items,bytes);
+        out->enemy_groups.capacity=out->enemy_groups.count=g->count;
+        out->enemy_groups.user_memory=1;
+    }
+    return true;
+}
+static void td_release_filtered(TdGenerationContext *ctx) {
+    for(int i=0;i<ctx->filtered_count;++i) free(ctx->filtered[i].enemy_groups.items);
+    ctx->filtered_count=0;
+}
 static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGenerationContext *ctx) {
-    ctx->p=p;ctx->source=source;ctx->start=p->count;ctx->first_day=p->duration+1;ctx->mode=0;ctx->saved_dates=NULL;ctx->saved_count=0;
+    ctx->p=p;ctx->source=source;ctx->start=p->count;ctx->first_day=p->duration+1;ctx->mode=0;ctx->saved_dates=NULL;ctx->saved_count=0;ctx->filtered_count=0;
     if (td_apartment(p) && source->maximum==303) {ctx->mode=2;return source;}
     if (!td_ours(p) || source->maximum!=203 || source->mission_count<1 || source->mission_count>128) return source;
     td_normalize_targets(p);
@@ -251,12 +304,13 @@ static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGene
             int first = m->first > ranges[r][0] ? m->first : ranges[r][0];
             int last = m->last < ranges[r][1] ? m->last : ranges[r][1];
             if (first > last) continue;
-            ctx->filtered[count] = *m;
+            if (!td_clone_mission(ctx->filtered+count,m)) {td_release_filtered(ctx);return source;}
+            ++ctx->filtered_count;
             ctx->filtered[count].first = first; ctx->filtered[count].last = last;
             ++count;
         }
     }
-    if(captures<3 || !count) return source;
+    if(captures<3 || !count) {td_release_filtered(ctx);return source;}
     ctx->config=*source;ctx->config.missions=ctx->filtered;ctx->config.mission_count=count;ctx->mode=1;
     /* Native continuation seeds its placement graph from surviving pins.
      * Tiny per-template rectangles can exhaust eligible positions before day
@@ -274,7 +328,7 @@ static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGene
      * stay intact. Restore before queue construction or policy inspection. */
     if(ctx->start>0) {
         ctx->saved_dates=malloc((size_t)ctx->start*2*sizeof(int));
-        if(!ctx->saved_dates){ctx->mode=0;return source;}
+        if(!ctx->saved_dates){ctx->mode=0;td_release_filtered(ctx);return source;}
         ctx->saved_count=ctx->start;
         for(int i=0;i<ctx->start;++i){ctx->saved_dates[i*2]=p->maps[i].day;ctx->saved_dates[i*2+1]=p->maps[i].validity;p->maps[i].day=-TD_HIDDEN;p->maps[i].validity=0;}
     }
@@ -285,6 +339,7 @@ static void td_generation_end(TdGenerationContext *ctx) {
     int start=ctx->start,first_day=ctx->first_day;
     for(int i=0;i<ctx->saved_count;++i){p->maps[i].day=ctx->saved_dates[i*2];p->maps[i].validity=ctx->saved_dates[i*2+1];}
     free(ctx->saved_dates);ctx->saved_dates=NULL;ctx->saved_count=0;
+    td_release_filtered(ctx);
     if(ctx->mode==2) {td_apartment_objectives(p,start);return;}
     if(ctx->mode!=1) return;
     /* Allocation is old_count+28: at most 21 ordinary maps plus seven

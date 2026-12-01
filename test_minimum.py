@@ -14,9 +14,12 @@ def array(name):
 expected, body = array('expected'), array('body')
 if len(sys.argv) > 1:
     game = Path(sys.argv[1]).read_bytes()
-    assert game[0x19910 - 0xc00:0x19923 - 0xc00] == expected
+    assert game[0x19994 - 0xc00:0x199a7 - 0xc00] == expected
     pe = struct.unpack_from('<I', game, 0x3c)[0]
-    assert struct.unpack_from('<I', game, pe + 8)[0] == 0x6b0b39d0
+    assert struct.unpack_from('<I', game, pe + 8)[0] == 0x6b0f18c3
+    assert game[0x1953d-0xc00:0x19541-0xc00] == bytes.fromhex('41 83 c7 15')
+    assert game[0x19549-0xc00:0x1954e-0xc00] == bytes.fromhex('b8 d0 00 00 00')
+    assert game[0x199a7-0xc00:0x199b3-0xc00] == bytes.fromhex('85 db 0f 84 45 06 00 00 45 8b 56 38')
     print('PASS: daily-count patch matches the supplied game executable.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)

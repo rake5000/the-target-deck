@@ -13,6 +13,9 @@
 static uint32_t random_state;
 static int error_line, generated_calls, reward_calls, selected_capture[2];
 static uint32_t rng(void) { random_state=random_state*1664525u+1013904223u; return random_state; }
+static uint32_t pick_group(const uint32_t *items,int count,uint32_t seed) {
+    return count>0 ? items[seed%(uint32_t)count] : 0x12345678u;
+}
 static void filename(const char *campaign, uint32_t squad, uint32_t seed, int index, char *out) {
     (void)campaign;
     snprintf(out,128,"data/maps_campaign/tod_small_blocks_combined_%u_%u_%d.xml",squad,seed,index);
@@ -43,7 +46,7 @@ static void generate(TdProgress *p,TdStructure *s) {
             TdMap *map=p->maps+p->count++;
             map->day=start+day; map->validity=1+rng()%3;
             map->rmg=m->rmg; map->rmg.density+=p->difficulty;
-            map->rmg.seed=rng(); filename(p->file,p->squad,p->seed,p->count,map->file);
+            map->rmg.seed=rng(); td_bind_enemy_group(&map->rmg,&m->enemy_groups); filename(p->file,p->squad,p->seed,p->count,map->file);
             if(day==1||day==4) selected_capture[day==4]=!!(map->rmg.scenarios&9);
             if(rng()%7==0) { map->reward=2;map->amount=1;map->intel=2;map->validity+=14; }
         }
@@ -83,12 +86,12 @@ static void reload(TdProgress *p) {
 __declspec(dllexport) int run_intel_tests(uint32_t seed,int mode) {
     TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure s={0};
     error_line=generated_calls=reward_calls=0; random_state=seed;
-    td_generate_original=generate;td_next_original=next;td_rewards_original=rewards;td_filename=filename;
+    td_generate_original=generate;td_next_original=next;td_rewards_original=rewards;td_filename=filename;td_pick_group=pick_group;
     strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.seed=seed;p.squad=99;p.difficulty=seed%5;p.flags=seed&1u;
     for(size_t i=0;i<TD_POOL_COUNT;++i) {
         TdMission *m=missions+i;strcpy(m->file,td_pool[i].file);m->procedural=1;m->first=1;m->last=7;
         m->weight=td_pool[i].weight;m->duplicates=1;
-        m->rmg.scenarios=td_pool[i].flags;m->rmg.density=4+i%5;m->rmg.hash=td_pool[i].hash;m->rmg.enemies=i+1000;
+        m->rmg.scenarios=td_pool[i].flags;m->rmg.density=4+i%5;m->rmg.hash=td_pool[i].hash;m->rmg.enemy_group=0xdeadbeefu;
     }
     s.missions=missions;s.mission_count=TD_POOL_COUNT;s.maximum=203;
     if(mode==2) strcpy(p.file,"data/campaigns/tod_shrine_district.xml");
@@ -238,7 +241,7 @@ __declspec(dllexport) int run_ironman_tests(void) {
 
 __declspec(dllexport) int run_size_migration_tests(void) {
     TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure config={0};TdMap completed;
-    error_line=0;random_state=47;td_generate_original=generate;td_filename=filename;
+    error_line=0;random_state=47;td_generate_original=generate;td_filename=filename;td_pick_group=pick_group;
     strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.count=4;p.day=7;p.duration=7;p.flags=1;p.seed=42;
     p.maps=calloc(4,sizeof(TdMap));p.results=calloc(4,sizeof(TdResult));
     for(int i=0;i<4;++i) {
@@ -334,7 +337,7 @@ __declspec(dllexport) int run_optional_flag_tests(void) {
 #ifdef TD_NATIVE_ADAPTER
 __declspec(dllexport) int run_native_adapter_tests(void) {
     TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure source={0};DK2ML_Regs r={0};
-    error_line=0;random_state=91;td_filename=filename;td_rewards_original=rewards;
+    error_line=0;random_state=91;td_filename=filename;td_pick_group=pick_group;td_rewards_original=rewards;
     strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.seed=123;p.squad=99;
     for(size_t i=0;i<TD_POOL_COUNT;++i) {
         strcpy(missions[i].file,td_pool[i].file);missions[i].procedural=1;missions[i].first=1;missions[i].last=7;
@@ -377,7 +380,7 @@ __declspec(dllexport) int run_schedule_shortfall_tests(void) {
  for(int partial=0;partial<3;++partial) {
   TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure s={0};TdGenerationContext ctx={0};
   strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.seed=19350;p.counter=198789;p.squad=2630615822;p.day=7;p.duration=7;
-  p.maps=calloc(28,sizeof(TdMap));p.results=calloc(28,sizeof(TdResult));td_filename=filename;
+  p.maps=calloc(28,sizeof(TdMap));p.results=calloc(28,sizeof(TdResult));td_filename=filename;td_pick_group=pick_group;
   for(size_t i=0;i<TD_POOL_COUNT;++i){TdMission *m=missions+i;strcpy(m->file,td_pool[i].file);m->procedural=1;m->first=1;m->last=7;m->weight=td_pool[i].weight;m->duplicates=1;m->rmg.scenarios=td_pool[i].flags;m->rmg.density=5;m->rmg.hash=td_pool[i].hash;}
   s.missions=missions;s.mission_count=TD_POOL_COUNT;s.maximum=203;
   td_generation_begin(&p,&s,&ctx);p.duration=14;
@@ -391,4 +394,35 @@ __declspec(dllexport) int run_schedule_shortfall_tests(void) {
  done:free(p.maps);free(p.results);return error_line;
  }
  return 0;
+}
+
+/* ABI, deep-copy isolation and final seed/group coupling. */
+__declspec(dllexport) int run_114_layout_tests(void) {
+    TdMission original={0},copy={0};TdProgress p={0};TdMap map={0};
+    uint32_t ids[]={11,22,33};error_line=0;
+    original.enemy_groups=(TdEnemyGroups){3,0,ids,3,0,{0}};
+    original.rmg=(TdRmg){.enemy_group=999,.has_legacy_filter=1,.legacy_filter=0xff};
+    original.first=1;original.last=7;
+    strcpy(original.file,td_pool[0].file);
+    td_pick_group=pick_group;
+    CHECK(td_clone_mission(&copy,&original));
+    CHECK(copy.enemy_groups.items!=ids && copy.enemy_groups.count==3 && copy.enemy_groups.user_memory);
+    CHECK(!memcmp(copy.enemy_groups.items,ids,sizeof(ids)));
+    copy.enemy_groups.items[0]=44;CHECK(ids[0]==11);
+    p.seed=98;map.rmg.location=123;
+    td_bind(&p,&map,&original,false,false);
+    CHECK(map.rmg.enemy_group==ids[map.rmg.seed%3] && map.rmg.location==123);
+    CHECK(!map.rmg.has_legacy_filter && !map.rmg.legacy_filter);
+    original.enemy_groups.count=0;td_bind(&p,&map,&original,false,true);
+    CHECK(map.rmg.enemy_group==0x12345678u);
+#ifdef TD_NATIVE_ADAPTER
+    unsigned char *client=calloc(1,0xfe2e0);
+    if(!client){error_line=__LINE__;goto done;}
+    void *maps[]={&map,&original};void **items=maps;int count=2;
+    memcpy(client+0xfe2d0,&items,sizeof(items));memcpy(client+0xfe2d8,&count,4);
+    bool bounds=map_at(client,-1)==NULL && map_at(client,0)==&map && map_at(client,1)==&original && map_at(client,2)==NULL;
+    free(client);CHECK(bounds);
+#endif
+done:
+    free(copy.enemy_groups.items);return error_line;
 }
