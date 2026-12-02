@@ -8,7 +8,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.1.2-dev","Rake5000","",114);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.1.2","Rake5000","",114);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
@@ -158,7 +158,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
        !read_at(td_image+dos.e_lfanew,&nt,sizeof(nt)) || nt.Signature!=IMAGE_NT_SIGNATURE ||
        nt.OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR64_MAGIC ||
        nt.FileHeader.TimeDateStamp!=0x6b0fe9fc || nt.OptionalHeader.SizeOfImage!=0x14a5000) {
-        api->Log("Unsupported executable identity; Target Deck 6.1.2-dev requires DK2 114-B.");return 1;
+        api->Log("Unsupported executable identity; Target Deck 6.1.2 requires DK2 114-B.");return 1;
     }
     /* Check every symbol and original byte before enabling any callbacks. */
     for(unsigned i=0;i<4;++i) {
@@ -205,7 +205,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
            api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("114-B hook installation failed: %s",hooks[i].name);goto fail;}
     }
     if(!install_patches()) goto fail;
-    api->Log("Ready v6.1.2-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    api->Log("Ready v6.1.2 for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();

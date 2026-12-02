@@ -27,3 +27,7 @@ Baseline: v6.1.0, DK2 1.13. Port scope is DK2 1.14 only; retain the old release 
 - Selected campaign/map/result/list layouts and the native enemy-picker call have been corroborated in the new build. Revalidate exact guards before enabling hooks; reject 114-A and earlier builds. The picker takes borrowed group IDs/count/final seed and returns a group ID; neither the picker nor its helper takes ownership. Map lookup still uses the original list offsets.
 - Use the exact EXE/PDB hash-pair deployment manifest, including source and validation commit SHA, successful regression/guard/ready results and DLL hash. No older artifact may qualify merely because it targets 114.
 - In-game testing remains necessary for campaign creation, generated enemies, save compatibility and continuation, UI/reward repair and interactions with the other modules.
+
+## Local 114-B verification (6.1.2-dev)
+
+Source 3e6de191923bf799081d60d53054531df1aabe96; validation run 46904128514. User confirmed nine clean passes: initialization, existing campaign load, new campaign generation, daily mission count, capture guarantees, procedural maps/enemy groups, capture rewards/locked targets, skipped target persistence, save/reload. Week continuation completed after a recoverable procedural building-generation warning and manual Ignore; this is a qualified pass, not a clean pass. Release 6.1.2 changes version strings and documentation only. Retain the issue as an open observation; no speculative generator changes.
