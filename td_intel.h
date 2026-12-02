@@ -1,11 +1,11 @@
 /* THE TARGET DECK intel rules. Author: Rake5000.
- * Layouts checked against the shipped x64 PDB, game build 0x6b0f18c3.
+ * Layouts checked against the shipped x64 PDB, game build 0x6b0fe9fc.
  * All campaign state uses the engine's existing serialized fields.
  */
 #include <stddef.h>
 #include <limits.h>
 #pragma pack(push, 4)
-/* DK2 1.14 only: explicit padding matches the native ABI. */
+/* DK2 114-B: selected layouts and native accesses match 114-A. */
 typedef struct {
     uint32_t seed, hash, scenarios; int density;
     uint32_t enemy_group, location;

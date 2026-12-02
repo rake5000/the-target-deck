@@ -1,6 +1,6 @@
 # THE TARGET DECK
 
-Native module source for THE TARGET DECK v6.1.1-dev, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the Windows x64 game build 1.14 with DK2 Modloader 2.0.2 (development candidate; not yet validated in-game). The 1.13 release remains on main.
+Native module source for THE TARGET DECK v6.1.2-dev, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the Windows x64 game build 114-B (the 1.14 silent update) with DK2 Modloader 2.0.2 (development candidate; not yet validated in-game). The 1.13 release remains on main; the validated 114-A source is retained at commit 02fbcec71994b042d7c1d240d1bf4e27d4af32ae.
 
 ## Build and test
 

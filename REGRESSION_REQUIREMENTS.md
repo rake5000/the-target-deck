@@ -19,3 +19,11 @@ Baseline: v6.1.0, DK2 1.13. Port scope is DK2 1.14 only; retain the old release 
 - Use native enemy-group picker with selected template group IDs/count and the final seed; empty list follows vanilla unrestricted selection. Untouched saved maps retain legacy filter state. New maps use new group field, not a guessed old bitmask conversion.
 - Recover bounds-checked map pointer lookup from native filename lookup; validate null/negative/out-of-range behavior. Keep the existing StaticString filename hash at 0x200, not the separate mapFileHash.
 - Require exact-source build, policy fixtures, patch fixtures, exact-game guards, offline ready marker and DLL checksum before deployment. Campaign generation, rewards, enemy groups, saves and progression still require in-game testing.
+
+## 114-B additions
+
+- Preserve the 114-A policy source and fixtures; current target is exact 114-B, not every integer-version-114 executable.
+- Both arrays use the same old_count+28 allocation. The daily scheduler uses R12D, R8D, and [RSP+0x54]; keep the native zero-cap path and exact continuation. Execute the actual replacement bytes in the fixture, including the independent capacity instruction.
+- Selected campaign/map/result/list layouts and the native enemy-picker call have been corroborated in the new build. Revalidate exact guards before enabling hooks; reject 114-A and earlier builds. The picker takes borrowed group IDs/count/final seed and returns a group ID; neither the picker nor its helper takes ownership. Map lookup still uses the original list offsets.
+- Use the exact EXE/PDB hash-pair deployment manifest, including source and validation commit SHA, successful regression/guard/ready results and DLL hash. No older artifact may qualify merely because it targets 114.
+- In-game testing remains necessary for campaign creation, generated enemies, save compatibility and continuation, UI/reward repair and interactions with the other modules.
