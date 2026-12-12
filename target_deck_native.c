@@ -8,7 +8,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.0-dev","Rake5000","",114);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.1-dev","Rake5000","",114);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
@@ -112,6 +112,7 @@ static void render_post(DK2ML_Regs *r,void *user) {
 }
 static void **game_client;
 static int (*find_map_index)(void *, const char *);
+static int (*get_or_create_campaign_map_index)(const char *);
 /* Native 1.14 filename lookup traverses this same map pointer list.
  * The former GetMapByIndex helper was removed. */
 static void *map_at(void *client,int index) {
@@ -128,6 +129,11 @@ static void *resolve_map(const char *file) {
     if(!client) return NULL;
     int index=find_map_index(client,file);
     return map_at(client,index);
+}
+static void *load_campaign_map(const char *file) {
+    if (!*game_client) return NULL;
+    int index=get_or_create_campaign_map_index(file);
+    return map_at(*game_client,index);
 }
 static void oversize(const char *file,int width,int height) {
     static bool reported;if(reported) return;reported=true;
@@ -158,7 +164,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
        !read_at(td_image+dos.e_lfanew,&nt,sizeof(nt)) || nt.Signature!=IMAGE_NT_SIGNATURE ||
        nt.OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR64_MAGIC ||
        nt.FileHeader.TimeDateStamp!=0x6b0fe9fc || nt.OptionalHeader.SizeOfImage!=0x14a5000) {
-        api->Log("Unsupported executable identity; Target Deck 6.2.0-dev requires DK2 114-B.");return 1;
+        api->Log("Unsupported executable identity; Target Deck 6.2.1-dev requires DK2 114-B.");return 1;
     }
     /* Check every symbol and original byte before enabling any callbacks. */
     for(unsigned i=0;i<4;++i) {
@@ -172,10 +178,12 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
     td_filename=(TdFilename)api->ResolveSymbol("TOD_GetMapUniqueName");
     game_client=api->ResolveSymbol("g_pGameClient");
     find_map_index=api->ResolveSymbol("GameClient::GetMapIndexByFileName");
+    get_or_create_campaign_map_index=api->ResolveSymbol("Campaign_GetOrCreateMapIndex");
     td_pick_group=(TdPickGroup)api->ResolveSymbol("RandomMap_PickEnemyGroup");
     static const unsigned char filename_guard[]={0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20};
     static const unsigned char lookup_guard[]={0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x7c,0x24,0x10,0x48,0x63,0x81,0xd8,0xe2,0x0f,0x00,0x45,0x33,0xdb,0x48,0x8b,0xfa,0x85,0xc0,0x7e,0x4b,0x4c,0x8b,0x91,0xd0,0xe2,0x0f,0x00};
     static const unsigned char pick_guard[]={0x48,0x89,0x5c,0x24,0x18,0x48,0x89,0x74,0x24,0x20,0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,0x08,0x57,0x48,0x83,0xec,0x40};
+    static const unsigned char map_load_guard[]={0x48,0x89,0x5c,0x24,0x18,0x57,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0x48,0x8b,0xd1};
     static const unsigned char picker_call_guard[]={0x8b,0x97,0xc8,0,0,0,0x48,0x8b,0x8f,0xc0,0,0,0,0x44,0x8b,0x83,0xa8,0,0,0,0xe8,0x55,0x55,0x18,0,0x89,0x83,0xb8,0,0,0};
     static const unsigned char picker_helper_guard[]={0xe8,0x97,0x1a,0,0,0x8b,0xc8,0x85,0xc0};
     static const unsigned char reward_fields_guard[]={0x8b,0x81,0x98,0,0,0,0x4c,0x8b,0xf2,0x89,0x42,0x6c,0x8b,0x81,0x9c,0,0,0,0x89,0x42,0x70};
@@ -185,6 +193,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
         {"TOD_GetMapUniqueName",(void *)td_filename,0x17ca0},
         {"g_pGameClient",(void *)game_client,0x1039c60},
         {"GameClient::GetMapIndexByFileName",(void *)find_map_index,0x17f700},
+        {"Campaign_GetOrCreateMapIndex",(void *)get_or_create_campaign_map_index,0x10c0d0},
         {"RandomMap_PickEnemyGroup",(void *)td_pick_group,0x19deb0}
     };
     for(unsigned i=0;i<sizeof(bindings)/sizeof(bindings[0]);++i) if(bindings[i].ptr!=td_image+bindings[i].rva) {
@@ -192,6 +201,7 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
     }
     if(!TD_GUARD("filename generator",0x17ca0,filename_guard) ||
        !TD_GUARD("map list lookup",0x17f700,lookup_guard) ||
+       !TD_GUARD("campaign map loader",0x10c0d0,map_load_guard) ||
        !TD_GUARD("enemy picker",0x19deb0,pick_guard) ||
        !TD_GUARD("enemy picker call",0x18942,picker_call_guard) ||
        !TD_GUARD("enemy picker helper",0x19df14,picker_helper_guard) ||
@@ -199,13 +209,13 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
        !TD_GUARD("render progress parameter",0x10e5c3,render_progress_guard) ||
        !TD_GUARD("next day field",0x1e103,next_day_field_guard)) return 1;
     td_rewards_original=(TdRewards)hooks[2].target;
-    td_resolve=resolve_map;td_oversize_report=oversize;
+    td_resolve=resolve_map;td_load_campaign_map=load_campaign_map;td_oversize_report=oversize;
     for(unsigned i=0;i<4;++i) {
         if(api->CreateSafeHook(hooks[i].target,hooks[i].pre,hooks[i].post,NULL)!=DK2ML_OK ||
            api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("114-B hook installation failed: %s",hooks[i].name);goto fail;}
     }
     if(!install_patches()) goto fail;
-    api->Log("Ready v6.2.0-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    api->Log("Ready v6.2.1-dev for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();

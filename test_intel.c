@@ -217,6 +217,41 @@ __declspec(dllexport) int run_repair_tests(void) {
     return error_line;
 }
 
+static int unopened_loads;
+static void *resolve_unopened(const char *file) {
+    (void)file;
+    return NULL;
+}
+static void *load_unopened(const char *file) {
+    ++unopened_loads;
+    return resolve_repair(file);
+}
+__declspec(dllexport) int run_unopened_capture_test(void) {
+    TdProgress p={0};TdMap maps[4]={0};TdResult results[4]={0};
+    strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");
+    p.maps=maps;p.results=results;p.count=4;p.day=2;p.duration=7;
+    error_line=reward_calls=unopened_loads=0;
+    memset(repair_maps,0,sizeof(repair_maps));
+    td_resolve=resolve_unopened;td_load_campaign_map=load_unopened;td_rewards_original=rewards;
+    for(int i=0;i<4;++i) {
+        filename("",99,123,i+1,maps[i].file);
+        maps[i].day=2; maps[i].validity=1;
+        maps[i].rmg.seed=696831493; maps[i].rmg.scenarios=10;
+        int scenario=i==1 ? 1 : 4;
+        memcpy(repair_maps[i]+0x58,&scenario,4);
+    }
+    maps[2].day=1;maps[2].validity=0;
+    play(&p,maps+3,3);
+    CHECK(td_repair_intel(&p)==1);
+    CHECK(unopened_loads==2 && reward_calls==1);
+    CHECK(maps[0].reward==4 && maps[0].amount==1);
+    CHECK(!maps[1].reward && !maps[2].reward && !maps[3].reward && !p.intel);
+    CHECK(td_repair_intel(&p)==0 && reward_calls==1);
+ done:
+    td_load_campaign_map=NULL;
+    return error_line;
+}
+
 __declspec(dllexport) int run_ironman_tests(void) {
     TdProgress p={0};TdMap maps[4]={0},before[4];TdResult results[4]={0};
     error_line=reward_calls=0;memset(repair_maps,0,sizeof(repair_maps));

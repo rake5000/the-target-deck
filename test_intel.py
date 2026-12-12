@@ -44,6 +44,11 @@ line=dll.run_repair_tests()
 assert not line, f'reward repair regression at C line {line}'
 print('PASS: zero-reward random abductions repaired before rendering; existing rewards, completed missions, other objectives, countdowns, intel balance and other tours preserved; repeat pass makes no writes.')
 
+dll.run_unopened_capture_test.restype = C.c_int
+line = dll.run_unopened_capture_test()
+assert not line, f'unopened capture reward regression at C line {line}'
+print('PASS: unopened mixed-objective maps resolve before display and only actual unplayed captures gain intel.')
+
 dll.run_ironman_tests.restype = C.c_int
 line=dll.run_ironman_tests()
 assert not line, f'Ironman reward regression at C line {line}'

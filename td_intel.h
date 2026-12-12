@@ -450,7 +450,7 @@ static void td_rewards(TdMap *m,void *generated) {td_rewards_prepare(m,generated
  */
 typedef void *(*TdResolve)(const char *);
 typedef bool (*TdRender)(void *, void *, TdProgress *);
-static TdResolve td_resolve;
+static TdResolve td_resolve, td_load_campaign_map;
 static TdRender td_render_original;
 static int td_repair_intel(TdProgress *p) {
     if (!td_ours(p)) return 0;
@@ -474,6 +474,14 @@ static int td_repair_intel(TdProgress *p) {
         }
         if (m->reward==4 && m->amount==1) continue;
         void *map=td_resolve(m->file);
+        /* The reward pass skips zero-reward maps, so capture candidates may
+         * still be on disk when the progress page prepares its buttons. */
+        if (!map && td_load_campaign_map && m->rmg.seed && (m->rmg.scenarios & 9u) &&
+            m->day != TD_HIDDEN && (int64_t)m->day + m->validity >= p->day &&
+            !strncmp(m->file, "data/maps_campaign/tod_small_blocks_combined_",
+                     sizeof("data/maps_campaign/tod_small_blocks_combined_") - 1)) {
+            map=td_load_campaign_map(m->file);
+        }
         if (!map) continue;
         int scenario; memcpy(&scenario,(unsigned char *)map+0x58,4);
         if (scenario!=4) continue;

@@ -4,6 +4,8 @@ Native module source for THE TARGET DECK v6.1.2, a procedural Tour of Duty for D
 
 ## Release notes
 
+Version 6.2.1-dev fixes missing intel on generated Abduction missions whose maps had not been opened yet. When the campaign screen opens, the Deck loads eligible mission headers and awards one intel on victory for actual Abduction missions.
+
 Version 6.2.0-dev expands the pool to 50 maps and adds Bomb Defusal, Raid on Stronghold, and VIP Rescue to regular missions. The 35 new map and objective pairings use enemy groups and danger settings from explicit base-game campaign entries. The campaign keeps its existing identity. Existing generated missions retain their map and objective.
 
 Version 6.1.2 is a compatibility update; campaign mechanics, map pool, intel rules and save format are unchanged. The 6.1.2-dev implementation passed the automated 114-B validation and all ten local functional checks, including week continuation with one recoverable procedural-generation warning requiring Ignore. The engine retried successfully; the cause and frequency of such warnings have not been established. No generator workaround is included.

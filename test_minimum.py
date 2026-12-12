@@ -37,7 +37,7 @@ if len(sys.argv) > 1:
         raise AssertionError(f'RVA outside file-backed section: {rva:#x}')
     assert at(0x184f5, len(expected)) == expected
     guards = re.findall(r'TD_GUARD\("[^"]+",(0x[0-9a-f]+),(\w+)\)', native)
-    assert len(guards) == 18, guards
+    assert len(guards) == 19 and ('0x10c0d0', 'map_load_guard') in guards, guards
     for addr, name in guards:
         data = expected if name == 'expected' else native_array(name)
         assert at(int(addr, 16), len(data)) == data, (addr, name)
@@ -47,7 +47,7 @@ if len(sys.argv) > 1:
         raw = bytes(int(x.strip(), 0) for x in data.split(','))
         assert len(raw) == int(size)
         assert at(int(addr, 16), len(raw)) == raw, name
-    print('PASS: exact 114-B EXE and all 18 native contract guards plus four hook entries.')
+    print('PASS: exact 114-B EXE and all 18 native contract guards, the campaign map loader guard, and four hook entries.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)
 kernel.VirtualAlloc.argtypes = [C.c_void_p, C.c_size_t, C.c_ulong, C.c_ulong]
