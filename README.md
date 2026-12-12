@@ -4,6 +4,8 @@ Native module source for THE TARGET DECK v6.1.2, a procedural Tour of Duty for D
 
 ## Release notes
 
+Version 6.2.0-dev expands the pool to 50 maps and adds Bomb Defusal, Raid on Stronghold, and VIP Rescue to regular missions. The 35 new map and objective pairings use enemy groups and danger settings from explicit base-game campaign entries. The campaign keeps its existing identity. Existing generated missions retain their map and objective.
+
 Version 6.1.2 is a compatibility update; campaign mechanics, map pool, intel rules and save format are unchanged. The 6.1.2-dev implementation passed the automated 114-B validation and all ten local functional checks, including week continuation with one recoverable procedural-generation warning requiring Ignore. The engine retried successfully; the cause and frequency of such warnings have not been established. No generator workaround is included.
 
 ## Build and test
@@ -20,7 +22,7 @@ The campaign package provides the XML and artwork and references separate Worksh
 
 ## Map pool changes
 
-The tracked `map_pool.json` records in-game template paths, exact XML byte hashes, family identifiers, areas, size classes, objective flags, and weights for the 42 templates. Run `python generate_pool.py` after updating it. The tests verify that `td_pool.h` matches. Update the campaign XML in tandem when changing the pool. Re-inventorying the original maps requires the base game and the corresponding Workshop packs.
+The tracked `map_pool.json` records in-game template paths, exact XML byte hashes, family identifiers, areas, size classes, objective flags, and weights for the 50 templates. Run `python generate_pool.py` after updating it. The tests verify that `td_pool.h` matches. Update the campaign XML in `package/campaigns` in tandem when changing the pool. The build stages it alongside the DLL. Re-inventorying the original maps requires the base game and the corresponding Workshop packs.
 
 ## License
 

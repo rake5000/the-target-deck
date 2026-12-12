@@ -1,0 +1,208 @@
+<?xml version='1.0' encoding='utf-8'?>
+<campaign name="THE TARGET DECK" description="Procedural maps up to 1,024 square metres from the base game, More RMG Maps: Reloaded, New RMG Map, Task Force Toro and NOWHERAKI BURNS. Keep these source mods enabled. Mixed day and night, with modular building interiors. Capture HVTs for intel to unlock optional hard targets and earn battle honors." type="0" thumbImage="data/campaigns/small_maps_campaign_thumb.dds" mapImage="data/campaigns/small_maps_campaign_map.dds" medalImage="data/campaigns/target_deck_medal.dds" version="1">
+    <tod maxMissionsPerDay="203">
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small1.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small1_NIGHT.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small2.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small2_NIGHT.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small3.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small3_NIGHT.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small4.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small4_NIGHT.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small5.xml" />
+        <allowDuplicates baseMap="data/maps_random/BPRE_Small5_NIGHT.xml" />
+        <allowDuplicates baseMap="data/maps_random/ProcGenScratch.xml" />
+        <allowDuplicates baseMap="data/maps_random/RMG_exchange.xml" />
+        <allowDuplicates baseMap="data/maps_random/RMG_large_apartment.xml" />
+        <allowDuplicates baseMap="data/maps_random/alltogethernow_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/alltogethernow_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/gatecrashers_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/gatecrashers_tft_et_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/gatecrashers_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/house_medium1.xml" />
+        <allowDuplicates baseMap="data/maps_random/house_small_1.xml" />
+        <allowDuplicates baseMap="data/maps_random/house_w_yard_1.xml" />
+        <allowDuplicates baseMap="data/maps_random/killingtime_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/killingtime_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/knivesinthedark_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/knivesinthedark_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/pathtosuckless_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/pathtosuckless_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_apts.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_apts_custom.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_apts_small.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_bunker_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_court2.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_government_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_house3.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_lux_apartments.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_office_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_restaurant_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_store_01.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_store_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/random_warehouse_interior.xml" />
+        <allowDuplicates baseMap="data/maps_random/randomcheckpointsmall.xml" />
+        <allowDuplicates baseMap="data/maps_random/rescueatdawn_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/rescueatdawn_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/rescueatdusk_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/vipersnest_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/vipersnest_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/whywefight_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/whywefight_rmg2.xml" />
+        <allowDuplicates baseMap="data/maps_random/whywefight_tft_rmg.xml" />
+        <allowDuplicates baseMap="data/maps_random/whywefight_tft_rmg2.xml" />
+        <location mapArea="-380 -380 160 125" locationName="@#desc_location_shrine_NorthA1" name="small_blocks_sector_1">
+            <map baseMap="data/maps_random/BPRE_Small1.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_lux_apartments.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" untilDay1="12" enemies="Low Level Insurgents" pickWeight="3" />
+            <map baseMap="data/maps_random/random_lux_apartments.xml" scenarioType="BOMB" dangerLevel="8" enemies="Blackheads" pickWeight="3" />
+            <map baseMap="data/maps_random/random_lux_apartments.xml" scenarioType="RAID" dangerLevel="9" enemies="Forbidden Tree" pickWeight="3" />
+            <map baseMap="data/maps_random/random_lux_apartments.xml" scenarioType="RESCUE" dangerLevel="6" enemies="Insurgency" pickWeight="3" />
+        </location>
+        <location mapArea="-190 -380 160 125" locationName="@#desc_location_shrine_NorthA2" name="small_blocks_sector_2">
+            <map baseMap="data/maps_random/BPRE_Small1_NIGHT.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_office_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/random_office_interior.xml" scenarioType="BOMB" dangerLevel="8" enemies="Blackheads" pickWeight="4" />
+            <map baseMap="data/maps_random/random_office_interior.xml" scenarioType="RESCUE" dangerLevel="10" enemies="Forbidden Tree" pickWeight="4" />
+        </location>
+        <location mapArea="0 -380 160 125" locationName="@#desc_location_shrine_NorthA3" name="small_blocks_sector_3">
+            <map baseMap="data/maps_random/BPRE_Small2.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_restaurant_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_restaurant_interior.xml" scenarioType="BOMB" dangerLevel="9" enemies="Blackheads" pickWeight="4" />
+            <map baseMap="data/maps_random/random_restaurant_interior.xml" scenarioType="RESCUE" dangerLevel="9" enemies="Blackheads" pickWeight="4" />
+        </location>
+        <location mapArea="190 -380 160 125" locationName="@#desc_location_shrine_NorthC1" name="small_blocks_sector_4">
+            <map baseMap="data/maps_random/BPRE_Small2_NIGHT.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_store_01.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Rabble Force" pickWeight="4" />
+            <map baseMap="data/maps_random/random_store_01.xml" scenarioType="BOMB" dangerLevel="6" enemies="Blackheads" pickWeight="4" />
+            <map baseMap="data/maps_random/random_store_01.xml" scenarioType="RESCUE" dangerLevel="6" enemies="Blackheads" pickWeight="4" />
+        </location>
+        <location mapArea="380 -380 160 125" locationName="@#desc_location_shrine_NorthC2" name="small_blocks_sector_5">
+            <map baseMap="data/maps_random/BPRE_Small3.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_store_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Rabble Force" pickWeight="4" />
+            <map baseMap="data/maps_random/random_store_interior.xml" scenarioType="BOMB" dangerLevel="9" enemies="Blackheads" pickWeight="4" />
+            <map baseMap="data/maps_random/random_store_interior.xml" scenarioType="RESCUE" dangerLevel="6" enemies="Blackheads" pickWeight="4" />
+        </location>
+        <location mapArea="570 -380 160 125" locationName="@#desc_location_shrine_NorthE1" name="small_blocks_sector_6">
+            <map baseMap="data/maps_random/BPRE_Small3_NIGHT.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/random_warehouse_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Rabble Force" pickWeight="3" />
+            <map baseMap="data/maps_random/random_warehouse_interior.xml" scenarioType="BOMB" dangerLevel="8" enemies="Insurgency" pickWeight="3" />
+            <map baseMap="data/maps_random/random_warehouse_interior.xml" scenarioType="RAID" dangerLevel="5" enemies="Insurgency" pickWeight="3" />
+            <map baseMap="data/maps_random/random_warehouse_interior.xml" scenarioType="RESCUE" dangerLevel="5" enemies="Insurgency" pickWeight="3" />
+        </location>
+        <location mapArea="-380 -225 160 125" locationName="@#desc_location_shrine_NorthE2" name="small_blocks_sector_7">
+            <map baseMap="data/maps_random/BPRE_Small4.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/randomcheckpointsmall.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="8" enemies="Blackheads" pickWeight="6" />
+            <map baseMap="data/maps_random/randomcheckpointsmall.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Insurgency" pickWeight="6" />
+        </location>
+        <location mapArea="-190 -225 160 125" locationName="@#desc_location_shrine_NorthF1" name="small_blocks_sector_8">
+            <map baseMap="data/maps_random/BPRE_Small4_NIGHT.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/rescueatdawn_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="4" />
+        </location>
+        <location mapArea="0 -225 160 125" locationName="@#desc_location_shrine_NorthF2" name="small_blocks_sector_9">
+            <map baseMap="data/maps_random/BPRE_Small5.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/rescueatdawn_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="4" enemies="Army_OpFor_esp, Pangolin_OpFor_esp" pickWeight="4" />
+        </location>
+        <location mapArea="190 -225 160 125" locationName="@#desc_location_shrine_NorthEast" name="small_blocks_sector_10">
+            <map baseMap="data/maps_random/BPRE_Small5_NIGHT.xml" scenarioType="CLEAR_MAP,ABDUCTION" dangerLevel="8" enemies="nbcts_irgr,nbcts_guard" pickWeight="6" />
+            <map baseMap="data/maps_random/rescueatdusk_tft_rmg.xml" scenarioType="ANY" dangerLevel="8" enemies="Army_OpFor_esp, Paras_OpFor_esp, SOF_OpFor_esp, Pangolin_OpFor_esp" pickWeight="4" />
+        </location>
+        <location mapArea="380 -225 160 125" locationName="@#desc_location_shrine_SouthB1" name="small_blocks_sector_11">
+            <map baseMap="data/maps_random/ProcGenScratch.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="24" />
+            <map baseMap="data/maps_random/vipersnest_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="570 -225 160 125" locationName="@#desc_location_shrine_SouthC1" name="small_blocks_sector_12">
+            <map baseMap="data/maps_random/RMG_exchange.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="12" />
+            <map baseMap="data/maps_random/vipersnest_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="6" enemies="Army_OpFor_esp, Paras_OpFor_esp" pickWeight="6" />
+        </location>
+        <location mapArea="-380 -70 160 125" locationName="@#desc_location_shrine_SouthD1" name="small_blocks_sector_13">
+            <map baseMap="data/maps_random/RMG_large_apartment.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="12" />
+            <map baseMap="data/maps_random/whywefight_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="-190 -70 160 125" locationName="@#desc_location_shrine_SouthE2" name="small_blocks_sector_14">
+            <map baseMap="data/maps_random/alltogethernow_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+            <map baseMap="data/maps_random/whywefight_rmg2.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="0 -70 160 125" locationName="@#desc_location_shrine_SouthF1" name="small_blocks_sector_15">
+            <map baseMap="data/maps_random/alltogethernow_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="8" enemies="SOF_OpFor_esp, Paras_OpFor_esp" pickWeight="6" />
+            <map baseMap="data/maps_random/whywefight_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="190 -70 160 125" locationName="@#desc_location_shrine_SouthF2" name="small_blocks_sector_16">
+            <map baseMap="data/maps_random/gatecrashers_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/whywefight_tft_rmg2.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="380 -70 160 125" locationName="@#desc_location_shrine_SouthEast" name="small_blocks_sector_17">
+            <map baseMap="data/maps_random/gatecrashers_tft_et_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="4" enemies="Gendarmerie_OpFor_esp, Army_OpFor_esp" pickWeight="4" />
+        </location>
+        <location mapArea="570 -70 160 125" locationName="@#desc_location_shrine_NorthA1" name="small_blocks_sector_18">
+            <map baseMap="data/maps_random/gatecrashers_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="4" />
+        </location>
+        <location mapArea="-380 85 160 125" locationName="@#desc_location_shrine_NorthA2" name="small_blocks_sector_19">
+            <map baseMap="data/maps_random/house_medium1.xml" scenarioType="ANY" dangerLevel="8" enemies="Low Level Insurgents,Insurgency,Forbidden Tree,Rabble Force" pickWeight="4" />
+            <map baseMap="data/maps_random/house_medium1.xml" scenarioType="RAID" dangerLevel="7" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/house_medium1.xml" scenarioType="RESCUE" dangerLevel="7" enemies="Insurgency,Low Level Insurgents" pickWeight="4" />
+        </location>
+        <location mapArea="-190 85 160 125" locationName="@#desc_location_shrine_NorthA3" name="small_blocks_sector_20">
+            <map baseMap="data/maps_random/house_small_1.xml" scenarioType="ANY" dangerLevel="8" enemies="Warlord Militia" pickWeight="4" />
+            <map baseMap="data/maps_random/house_small_1.xml" scenarioType="RAID" dangerLevel="8" enemies="Blackheads,Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/house_small_1.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Low Level Insurgents,Insurgency,Forbidden Tree,Rabble Force" pickWeight="4" />
+        </location>
+        <location mapArea="0 85 160 125" locationName="@#desc_location_shrine_NorthC1" name="small_blocks_sector_21">
+            <map baseMap="data/maps_random/house_w_yard_1.xml" scenarioType="ANY" dangerLevel="4" enemies="Low Level Insurgents" pickWeight="3" />
+            <map baseMap="data/maps_random/house_w_yard_1.xml" scenarioType="BOMB" dangerLevel="8" enemies="Blackheads,Low Level Insurgents" pickWeight="3" />
+            <map baseMap="data/maps_random/house_w_yard_1.xml" scenarioType="RAID" dangerLevel="8" enemies="Blackheads,Low Level Insurgents" pickWeight="3" />
+            <map baseMap="data/maps_random/house_w_yard_1.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Insurgency,Low Level Insurgents" pickWeight="3" />
+        </location>
+        <location mapArea="190 85 160 125" locationName="@#desc_location_shrine_NorthC2" name="small_blocks_sector_22">
+            <map baseMap="data/maps_random/killingtime_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="380 85 160 125" locationName="@#desc_location_shrine_NorthE1" name="small_blocks_sector_23">
+            <map baseMap="data/maps_random/killingtime_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="570 85 160 125" locationName="@#desc_location_shrine_NorthE2" name="small_blocks_sector_24">
+            <map baseMap="data/maps_random/knivesinthedark_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="-380 240 160 125" locationName="@#desc_location_shrine_NorthF1" name="small_blocks_sector_25">
+            <map baseMap="data/maps_random/knivesinthedark_tft_rmg.xml" scenarioType="ANY" dangerLevel="7" enemies="Gendarmerie_OpFor_esp, Mercs_OpFor_esp, Pangolin_OpFor_esp, Army_OpFor_esp, SOF_OpFor_esp, Paras_OpFor_esp" pickWeight="6" />
+        </location>
+        <location mapArea="-190 240 160 125" locationName="@#desc_location_shrine_NorthF2" name="small_blocks_sector_26">
+            <map baseMap="data/maps_random/pathtosuckless_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="0 240 160 125" locationName="@#desc_location_shrine_NorthEast" name="small_blocks_sector_27">
+            <map baseMap="data/maps_random/pathtosuckless_tft_rmg.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="6" />
+        </location>
+        <location mapArea="190 240 160 125" locationName="@#desc_location_shrine_SouthB1" name="small_blocks_sector_28">
+            <map baseMap="data/maps_random/random_apts.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Rabble Force" pickWeight="3" />
+            <map baseMap="data/maps_random/random_apts.xml" scenarioType="BOMB" dangerLevel="8" enemies="Low Level Insurgents" pickWeight="3" />
+            <map baseMap="data/maps_random/random_apts.xml" scenarioType="RAID" dangerLevel="6" enemies="Blackheads" pickWeight="3" />
+            <map baseMap="data/maps_random/random_apts.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Low Level Insurgents" pickWeight="3" />
+        </location>
+        <location mapArea="380 240 160 125" locationName="@#desc_location_shrine_SouthC1" name="small_blocks_sector_29">
+            <map baseMap="data/maps_random/random_apts_custom.xml" scenarioType="CLEAR_MAP" dangerLevel="5" enemies="Insurgency,Low Level Insurgents" pickWeight="12" />
+        </location>
+        <location mapArea="570 240 160 125" locationName="@#desc_location_shrine_SouthD1" name="small_blocks_sector_30">
+            <map baseMap="data/maps_random/random_apts_small.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="6" enemies="Low Level Insurgents,Rabble Force" pickWeight="4" />
+            <map baseMap="data/maps_random/random_apts_small.xml" scenarioType="RAID" dangerLevel="8" enemies="Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/random_apts_small.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Low Level Insurgents" pickWeight="4" />
+        </location>
+        <location mapArea="-380 395 160 125" locationName="@#desc_location_shrine_SouthE2" name="small_blocks_sector_31">
+            <map baseMap="data/maps_random/random_bunker_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE,ABDUCTION" dangerLevel="8" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_bunker_interior.xml" scenarioType="RAID" dangerLevel="8" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_bunker_interior.xml" scenarioType="RESCUE" dangerLevel="9" enemies="Insurgency" pickWeight="4" />
+        </location>
+        <location mapArea="-190 395 160 125" locationName="@#desc_location_shrine_SouthF1" name="small_blocks_sector_32">
+            <map baseMap="data/maps_random/random_court2.xml" scenarioType="ANY" dangerLevel="4" enemies="Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/random_court2.xml" scenarioType="RAID" dangerLevel="8" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_court2.xml" scenarioType="RESCUE" dangerLevel="8" enemies="Insurgency" pickWeight="4" />
+        </location>
+        <location mapArea="0 395 160 125" locationName="@#desc_location_shrine_SouthF2" name="small_blocks_sector_33">
+            <map baseMap="data/maps_random/random_government_interior.xml" scenarioType="CLEAR_MAP,HOSTAGE" dangerLevel="8" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_government_interior.xml" scenarioType="BOMB" dangerLevel="10" enemies="Blackheads" pickWeight="4" />
+            <map baseMap="data/maps_random/random_government_interior.xml" scenarioType="RESCUE" dangerLevel="9" enemies="Low Level Insurgents,Insurgency" pickWeight="4" />
+        </location>
+        <location mapArea="190 395 160 125" locationName="@#desc_location_shrine_SouthEast" name="small_blocks_sector_34">
+            <map baseMap="data/maps_random/random_house3.xml" scenarioType="ANY" dangerLevel="4" enemies="Insurgency,Rabble Force,Low Level Insurgents" pickWeight="4" />
+            <map baseMap="data/maps_random/random_house3.xml" scenarioType="RAID" dangerLevel="9" enemies="Insurgency" pickWeight="4" />
+            <map baseMap="data/maps_random/random_house3.xml" scenarioType="RESCUE" dangerLevel="6" enemies="Insurgency,Low Level Insurgents" pickWeight="4" />
+        </location>
+    </tod>
+</campaign>

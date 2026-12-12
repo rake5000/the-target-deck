@@ -1,7 +1,11 @@
 """Render the native map table from the reviewed template metadata."""
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
+from xml.etree import ElementTree
+
+from scenario_flags import scenario_flags
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -26,5 +30,26 @@ path = root / 'td_pool.h'
 if args.check:
     if path.read_text(encoding='utf-8') != result:
         raise SystemExit('td_pool.h is stale. Run python generate_pool.py.')
+    campaign_path = root / 'package/campaigns/tod_small_blocks_combined.xml'
+    campaign = ElementTree.parse(campaign_path).getroot()
+    entries = campaign.findall('./tod/location/map')
+    if not 0 < len(entries) <= 128:
+        raise SystemExit('Campaign entries exceed the native selection limit or the pool is empty.')
+    by_map = defaultdict(list)
+    for entry in entries:
+        by_map[entry.attrib['baseMap']].append(entry)
+    if set(by_map) != files:
+        raise SystemExit('Campaign and metadata use different map templates.')
+    for row in rows:
+        entries = by_map[row['file']]
+        lists = [entry.attrib['scenarioType'] for entry in entries]
+        tokens = {token for choices in lists for token in choices.split(',')}
+        if len(set(lists)) != len(lists):
+            raise SystemExit(f"Duplicate campaign scenario entry for {row['file']}.")
+        if scenario_flags(tokens) != row['flags']:
+            raise SystemExit(f"Campaign and metadata use different scenarios for {row['file']}.")
+        if sum(int(entry.attrib['pickWeight']) for entry in entries) != row['weight']:
+            raise SystemExit(f"Campaign variants change the total template weight for {row['file']}.")
+    print(f'PASS: {len(rows)} map templates match campaign scenarios and weights.')
 else:
     path.write_text(result, encoding='utf-8')

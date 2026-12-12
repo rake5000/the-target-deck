@@ -12,6 +12,11 @@ New-Item -ItemType Directory -Force -Path $build | Out-Null
 & $Zig cc -shared -target x86_64-windows-gnu -O2 -Wall -Wextra -Werror -Wno-unused-function (Join-Path $root 'target_deck_native.c') -o (Join-Path $build 'Rake5000TargetDeck.dll') -luser32
 if ($LASTEXITCODE -ne 0) { throw 'Target Deck compilation failed.' }
 
+$campaignAsset = 'campaigns/tod_small_blocks_combined.xml'
+$campaignOutput = Join-Path (Join-Path $build 'package') $campaignAsset
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $campaignOutput) | Out-Null
+Copy-Item -LiteralPath (Join-Path (Join-Path $root 'package') $campaignAsset) -Destination $campaignOutput -Force
+
 if ($RunTests) {
     & $Python (Join-Path $root 'generate_pool.py') --check
     if ($LASTEXITCODE -ne 0) { throw 'Map pool verification failed.' }

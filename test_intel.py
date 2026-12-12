@@ -1,15 +1,42 @@
 from pathlib import Path
 import ctypes as C
+import json
+from xml.etree import ElementTree
+
+from scenario_flags import scenario_flags
+
 folder = Path(__file__).parent
 dll = C.CDLL(str(folder / 'build/test_intel.dll'))
-dll.run_intel_tests.argtypes = [C.c_uint32, C.c_int]
+
+
+class FixtureMission(C.Structure):
+    _fields_ = [
+        ('template_index', C.c_uint32), ('scenario_flags', C.c_uint32),
+        ('weight', C.c_int), ('density', C.c_int),
+    ]
+
+
+pool = json.loads((folder / 'map_pool.json').read_text(encoding='utf-8'))
+indices = {row['file']: index for index, row in enumerate(pool)}
+campaign = ElementTree.parse(folder / 'package/campaigns/tod_small_blocks_combined.xml')
+entries = [
+    FixtureMission(
+        indices[entry.attrib['baseMap']], scenario_flags(entry.attrib['scenarioType'].split(',')),
+        int(entry.attrib['pickWeight']), int(entry.attrib['dangerLevel']),
+    )
+    for entry in campaign.findall('./tod/location/map')
+]
+missions = (FixtureMission * len(entries))(*entries)
+dll.run_intel_tests.argtypes = [C.c_uint32, C.c_int, C.POINTER(FixtureMission), C.c_int, C.POINTER(C.c_uint32)]
 dll.run_intel_tests.restype = C.c_int
 cases = 0
+seen_new_scenarios = C.c_uint32()
 for seed in range(1, 151):
     for mode in range(3):
-        line = dll.run_intel_tests(seed, mode)
+        line = dll.run_intel_tests(seed, mode, missions, len(missions), C.byref(seen_new_scenarios))
         assert not line, f'seed {seed}, mode {mode}, C assertion at line {line}'
         cases += 1
+assert seen_new_scenarios.value == scenario_flags(('BOMB', 'RAID', 'RESCUE'))
 print(f'PASS: {cases} native policy simulations over 8 weeks each; capture guarantees, refusal, wins/failures, reloads, continuation, unique files/pins, reward scope, other tours.')
 
 dll.run_repair_tests.restype = C.c_int

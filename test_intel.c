@@ -83,17 +83,24 @@ static void reload(TdProgress *p) {
     memcpy(copy.results,p->results,p->count*sizeof(TdResult));
     free(p->maps);free(p->results); *p=copy;
 }
-__declspec(dllexport) int run_intel_tests(uint32_t seed,int mode) {
-    TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure s={0};
+typedef struct { uint32_t template_index, scenario_flags; int weight, density; } TdFixtureMission;
+__declspec(dllexport) int run_intel_tests(uint32_t seed,int mode,
+        const TdFixtureMission *entries,int count,uint32_t *seen_new_scenarios) {
+    TdProgress p={0};TdMission missions[128]={0};TdStructure s={0};
     error_line=generated_calls=reward_calls=0; random_state=seed;
     td_generate_original=generate;td_next_original=next;td_rewards_original=rewards;td_filename=filename;td_pick_group=pick_group;
     strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.seed=seed;p.squad=99;p.difficulty=seed%5;p.flags=seed&1u;
-    for(size_t i=0;i<TD_POOL_COUNT;++i) {
-        TdMission *m=missions+i;strcpy(m->file,td_pool[i].file);m->procedural=1;m->first=1;m->last=7;
-        m->weight=td_pool[i].weight;m->duplicates=1;
-        m->rmg.scenarios=td_pool[i].flags;m->rmg.density=4+i%5;m->rmg.hash=td_pool[i].hash;m->rmg.enemy_group=0xdeadbeefu;
+    CHECK(count > 0 && count <= 128);
+    for(int i=0;i<count;++i) {
+        const TdFixtureMission *entry=entries+i;
+        CHECK(entry->template_index<TD_POOL_COUNT);
+        const TdPoolEntry *meta=td_pool+entry->template_index;
+        TdMission *m=missions+i;strcpy(m->file,meta->file);m->procedural=1;m->first=1;m->last=7;
+        m->weight=entry->weight;m->duplicates=1;
+        m->rmg.scenarios=entry->scenario_flags;m->rmg.density=entry->density;
+        m->rmg.hash=meta->hash;m->rmg.enemy_group=0xdeadbeefu;
     }
-    s.missions=missions;s.mission_count=TD_POOL_COUNT;s.maximum=203;
+    s.missions=missions;s.mission_count=count;s.maximum=203;
     if(mode==2) strcpy(p.file,"data/campaigns/tod_shrine_district.xml");
     char persistent_file[128]={0};uint32_t persistent_seed=0;
     for(int week=0;week<8;++week) {
@@ -111,6 +118,10 @@ __declspec(dllexport) int run_intel_tests(uint32_t seed,int mode) {
                 ++sizes[e->bucket];if(e->apartment) ++apartment;
                 int d=m->day-week*7-1;CHECK(d>=0 && d<7);++ordinary[d];
                 if(m->rmg.scenarios==8) { ++capture_days[d];CHECK(m->reward==4 && m->amount==1); }
+                if(m->rmg.scenarios==16 || m->rmg.scenarios==32 || m->rmg.scenarios==64) {
+                    *seen_new_scenarios |= m->rmg.scenarios;
+                    CHECK(!m->reward && !m->amount);
+                }
                 CHECK(!m->intel);CHECK(m->validity>=1 && m->validity<=3);
             }
             CHECK(m->x>=-300 && m->x<=650 && m->y>=-318 && m->y<=457);
