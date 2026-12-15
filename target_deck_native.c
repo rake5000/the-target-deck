@@ -8,7 +8,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.4-dev","Rake5000","",115);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.4","Rake5000","",115);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
@@ -349,8 +349,8 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
     }
     if(!install_patches()) goto fail;
     install_step_recovery();
-    if(build115) api->Log("Ready v6.2.4-dev for Door Kickers 2 v1.15. Exact build 115.");
-    else api->Log("Ready v6.2.4-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    if(build115) api->Log("Ready v6.2.4 for Door Kickers 2 v1.15. Exact build 115.");
+    else api->Log("Ready v6.2.4 for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();

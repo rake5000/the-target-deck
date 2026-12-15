@@ -48,3 +48,7 @@ Source 3e6de191923bf799081d60d53054531df1aabe96; validation run 46904128514. Use
 
 - Research: dk2-symbol-checks `78c4b94`, `handover/115/building-step-limit.md`. Preserve the 4,000,000-step default, failure state 3, native cleanup/retry, and other dialogs. Only the exact step-limit report becomes nonmodal. Guard the selected build's symbols, literal, comparison, branch/call and failure stores. If optional guards fail, keep the native dialog and report the unavailable feature separately from core readiness.
 - Verify original instruction windows and replacement relative targets on both builds; restore only owned patch bytes on unload. Existing scheduler guard counts and installer marker stay intact. The patch also covers editor preview. Verify actual generation completes without a step-limit modal; inspect the native game log for the failed seed and recovery. No finite outer retry bound has been established; repeated failures remain logged, not silently discarded. No new retry controller or speculative cap increase.
+
+## Release 6.2.4
+
+Author confirmed 115 week continuation and step-limit recovery in-game on the development builds. Review of the saved campaigns confirmed the second revealed target remains locked until sufficient intel is earned; no additional intel fix was necessary. Release changes version metadata and documentation only. No fresh build, regression execution or 114-B runtime validation was initiated as part of promotion.
