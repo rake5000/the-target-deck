@@ -285,12 +285,17 @@ static void td_release_filtered(TdGenerationContext *ctx) {
     for(int i=0;i<ctx->filtered_count;++i) free(ctx->filtered[i].enemy_groups.items);
     ctx->filtered_count=0;
 }
-static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGenerationContext *ctx) {
+static TdStructure *td_generation_begin_for_days(TdProgress *p,TdStructure *source,TdGenerationContext *ctx,bool absolute_days) {
     ctx->p=p;ctx->source=source;ctx->start=p->count;ctx->first_day=p->duration+1;ctx->mode=0;ctx->saved_dates=NULL;ctx->saved_count=0;ctx->filtered_count=0;
     if (td_apartment(p) && source->maximum==303) {ctx->mode=2;return source;}
     if (!td_ours(p) || source->maximum!=203 || source->mission_count<1 || source->mission_count>128) return source;
     td_normalize_targets(p);
     int count=0,captures=0;
+    /* 115 continuation reports filtering against the campaign day (day 8
+     * on week two). Keep the weekly policy, but translate the temporary
+     * native candidate windows to that week's campaign dates. 114-B uses
+     * week-relative dates. Never rewrite the source or saved mission dates. */
+    const int day_offset=absolute_days ? p->duration : 0;
     /* On days 1 and 4 select capture-capable templates. Only one mission on
      * each of these days is then forced to capture; all others keep source
      * objective choices. Keep the engine's 512-candidate bound. */
@@ -306,7 +311,7 @@ static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGene
             if (first > last) continue;
             if (!td_clone_mission(ctx->filtered+count,m)) {td_release_filtered(ctx);return source;}
             ++ctx->filtered_count;
-            ctx->filtered[count].first = first; ctx->filtered[count].last = last;
+            ctx->filtered[count].first = first+day_offset; ctx->filtered[count].last = last+day_offset;
             ++count;
         }
     }
@@ -333,6 +338,9 @@ static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGene
         for(int i=0;i<ctx->start;++i){ctx->saved_dates[i*2]=p->maps[i].day;ctx->saved_dates[i*2+1]=p->maps[i].validity;p->maps[i].day=-TD_HIDDEN;p->maps[i].validity=0;}
     }
     return &ctx->config;
+}
+static TdStructure *td_generation_begin(TdProgress *p,TdStructure *source,TdGenerationContext *ctx) {
+    return td_generation_begin_for_days(p,source,ctx,false);
 }
 static void td_generation_end(TdGenerationContext *ctx) {
     TdProgress *p=ctx->p;TdStructure *source=ctx->source;

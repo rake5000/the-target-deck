@@ -38,3 +38,8 @@ Source 3e6de191923bf799081d60d53054531df1aabe96; validation run 46904128514. Use
 - Both allocation arrays use R15D +21 in vanilla, patched to +28. The scheduler uses R11D count, R8D cap and [RSP+0x58] count local; [RSP+0x54] is a byte flag, not a count. Preserve zero cap and signed minimum semantics, exact continuation and restoration on partial failure.
 - The enemy picker helper is inlined; guard its native call, entry and nonzero-count selection block rather than an obsolete helper call. The map list offsets and campaign layouts are shared with 114-B. Preserve independent copied lists, final seed selection, missing-map recovery and existing saves.
 - The manifest advertises 115. The ready marker is emitted only after all guards, four hooks and both scheduler patches are installed. Run the existing policy fixture and both native thunk fixtures locally, with the selected exact EXE. No runtime loading or save compatibility claim until user validation.
+
+## 115 week continuation (6.2.3-dev)
+
+- User observed day 8 native scheduling reject 226 candidates via `fromDay/untilDay` and zero for lack of free space. Existing fixtures checked relative days only. The 115 adapter now offsets only temporary cloned windows by the previous campaign duration; 114-B retains its existing relative dates. This is a targeted inference from the observed failure, pending native confirmation.
+- Model both native date conventions across three weeks through the actual generation pre/post adapter. Require native candidates before shortfall repair, both capture-day selections, unchanged source dates, and bounded new map count. Validate continuing the existing week-one save in game.

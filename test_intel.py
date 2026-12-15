@@ -70,6 +70,10 @@ if hasattr(dll,'run_native_adapter_tests'):
     line=dll.run_native_adapter_tests()
     assert not line, f'native adapter regression at C line {line}'
     print('PASS: managed pre/original/post ordering; heap-backed generation lifetime; caller outputs preserved; render mask restored; next-day post; ProcGenScratch 303 tour; unrelated tours pass through.')
+    dll.run_native_rollover_tests.restype=C.c_int
+    line=dll.run_native_rollover_tests()
+    assert not line, f'native rollover date-window regression at C line {line}'
+    print('PASS: 114-B relative and 115 absolute day models select native candidates across three weeks; source windows unchanged, allocation bounded.')
 
 dll.run_schedule_shortfall_tests.restype=C.c_int
 line=dll.run_schedule_shortfall_tests()

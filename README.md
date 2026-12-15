@@ -1,8 +1,10 @@
 # THE TARGET DECK
 
-Native module source for THE TARGET DECK v6.2.2-dev, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the exact Windows x64 game builds 114-B (the 1.14 silent update) and 115 (1.15) with DK2 Modloader API 3. The 115 port uses the pinned static research; local build and in-game validation are pending. The manifest advertises 115; the native loader checks the exact profile independently. Other executable identities are rejected. The validated 114-A source is retained at commit 02fbcec71994b042d7c1d240d1bf4e27d4af32ae.
+Native module source for THE TARGET DECK v6.2.3-dev, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the exact Windows x64 game builds 114-B (the 1.14 silent update) and 115 (1.15) with DK2 Modloader API 3. The 115 port uses the pinned static research; local build and in-game validation are pending. The manifest advertises 115; the native loader checks the exact profile independently. Other executable identities are rejected. The validated 114-A source is retained at commit 02fbcec71994b042d7c1d240d1bf4e27d4af32ae.
 
 ## Release notes
+
+Version 6.2.3-dev addresses the reported DK2 1.15 day-8 template-filtering failure by translating temporary weekly candidate ranges to absolute campaign days in the 115 adapter. The 114-B profile retains its relative ranges. Added a three-week regression model for each native date convention; in-game confirmation pending.
 
 Version 6.2.2-dev adds a separate DK2 1.15 native profile for campaign hooks, map loading, enemy selection, and the daily scheduler. The 114-B profile remains intact. Campaign identity, assets, policies and serialized fields are unchanged. The regression fixture checks either exact executable and exercises both scheduler and capacity instruction variants.
 

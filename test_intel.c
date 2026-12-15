@@ -12,6 +12,7 @@
 #define CHECK(x) do { if (!(x)) { error_line=__LINE__; goto done; } } while (0)
 static uint32_t random_state;
 static int error_line, generated_calls, reward_calls, selected_capture[2];
+static bool mock_absolute_days;
 static uint32_t rng(void) { random_state=random_state*1664525u+1013904223u; return random_state; }
 static uint32_t pick_group(const uint32_t *items,int count,uint32_t seed) {
     return count>0 ? items[seed%(uint32_t)count] : 0x12345678u;
@@ -37,8 +38,9 @@ static void generate(TdProgress *p,TdStructure *s) {
     p->duration+=7;
     for(int day=1;day<=7;++day) {
         int candidates[512],count=0;
+        int filter_day=mock_absolute_days ? start+day : day;
         for(int i=0;i<s->mission_count;++i)
-            if(s->missions[i].first<=day && s->missions[i].last>=day) candidates[count++]=i;
+            if(s->missions[i].first<=filter_day && s->missions[i].last>=filter_day) candidates[count++]=i;
         if(!count) { error_line=__LINE__; return; }
         int n=s->maximum==303 ? 3 : 2+rng()%2;
         for(int j=0;j<n;++j) {
@@ -381,6 +383,56 @@ __declspec(dllexport) int run_optional_flag_tests(void) {
 }
 
 #ifdef TD_NATIVE_ADAPTER
+/* The engine's day-8 filtering error escaped the relative-day-only mock.
+ * Exercise the real pre/post adapter with each profile's day convention.
+ * Confirm native selection succeeds before the post-hook repairs shortfalls. */
+__declspec(dllexport) int run_native_rollover_tests(void) {
+    TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure source={0};DK2ML_Regs r={0};
+    bool previous_build=build115,previous_mock=mock_absolute_days;
+    error_line=0;random_state=321;td_filename=filename;td_pick_group=pick_group;
+    for(size_t i=0;i<TD_POOL_COUNT;++i) {
+        TdMission *m=missions+i;
+        strcpy(m->file,td_pool[i].file);m->procedural=1;m->first=1;m->last=7;
+        m->weight=td_pool[i].weight;m->duplicates=1;
+        m->rmg.scenarios=td_pool[i].flags;m->rmg.density=5;m->rmg.hash=td_pool[i].hash;
+    }
+    source.missions=missions;source.mission_count=TD_POOL_COUNT;source.maximum=203;
+    for(int profile=0;profile<2;++profile) {
+        build115=mock_absolute_days=profile!=0;
+        strcpy(p.file,"data/campaigns/tod_small_blocks_combined.xml");p.seed=321;p.squad=99;
+        for(int week=0;week<3;++week) {
+            int old_count=p.count,first=week*7+1,offset=profile ? week*7 : 0;
+            r.rcx=(uintptr_t)&p;r.rdx=(uintptr_t)&source;
+            CHECK(generation_pre(&r,NULL)==DK2ML_CALL_ORIGINAL && r.scratch[0]);
+            TdGenerationContext *ctx=(void *)(uintptr_t)r.scratch[0];
+            bool windows=ctx->mode==1 && ctx->config.mission_count>0;
+            for(int i=0;i<ctx->config.mission_count;++i) {
+                TdMission *m=ctx->config.missions+i;
+                if(m->first<1+offset || m->last>7+offset || m->first>m->last) windows=false;
+            }
+            selected_capture[0]=selected_capture[1]=0;
+            generate(&p,(void *)(uintptr_t)r.rdx);
+            bool native_ok=!error_line && p.count-old_count>=14 && p.count-old_count<=21 &&
+                selected_capture[0] && selected_capture[1];
+            generation_post(&r,NULL);
+            CHECK(windows && native_ok);
+            CHECK(p.duration==week*7+7 && p.count-old_count<=28);
+            for(size_t i=0;i<TD_POOL_COUNT;++i) CHECK(missions[i].first==1 && missions[i].last==7);
+            for(int day=first;day<first+7;++day) {
+                int count=0;
+                for(int i=old_count;i<p.count;++i)
+                    if(!td_special(p.maps+i) && p.maps[i].day==day) ++count;
+                CHECK(count>=2 && count<=3);
+            }
+            p.day=p.duration;
+        }
+        free(p.maps);free(p.results);memset(&p,0,sizeof(p));
+    }
+done:
+    build115=previous_build;mock_absolute_days=previous_mock;
+    free(p.maps);free(p.results);return error_line;
+}
+
 __declspec(dllexport) int run_native_adapter_tests(void) {
     TdProgress p={0};TdMission missions[TD_POOL_COUNT]={0};TdStructure source={0};DK2ML_Regs r={0};
     error_line=0;random_state=91;td_filename=filename;td_pick_group=pick_group;td_rewards_original=rewards;

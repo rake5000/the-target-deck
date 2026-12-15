@@ -8,7 +8,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.2-dev","Rake5000","",115);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.3-dev","Rake5000","",115);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
@@ -115,7 +115,7 @@ static int generation_pre(DK2ML_Regs *r,void *user) {
     if(!td_ours(p) && !td_apartment(p)) return DK2ML_CALL_ORIGINAL;
     TdGenerationContext *ctx=calloc(1,sizeof(*ctx));
     if(!ctx) {td_api->Log("Generation context allocation failed; policy skipped.");return DK2ML_CALL_ORIGINAL;}
-    TdStructure *config=td_generation_begin(p,(TdStructure *)(uintptr_t)r->rdx,ctx);
+    TdStructure *config=td_generation_begin_for_days(p,(TdStructure *)(uintptr_t)r->rdx,ctx,build115);
     r->scratch[0]=(uintptr_t)ctx;r->rdx=(uintptr_t)config;
     return DK2ML_CALL_ORIGINAL;
 }
@@ -273,8 +273,8 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
            api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("%s hook installation failed: %s",build_label,hooks[i].name);goto fail;}
     }
     if(!install_patches()) goto fail;
-    if(build115) api->Log("Ready v6.2.2-dev for Door Kickers 2 v1.15. Exact build 115.");
-    else api->Log("Ready v6.2.2-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    if(build115) api->Log("Ready v6.2.3-dev for Door Kickers 2 v1.15. Exact build 115.");
+    else api->Log("Ready v6.2.3-dev for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();
