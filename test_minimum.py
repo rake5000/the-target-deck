@@ -20,6 +20,27 @@ def native_array(name):
     assert match, name
     return bytes(int(x.strip(), 0) for x in match[1].split(',') if x.strip())
 
+# Verify both replacement encodings target the reviewed nonmodal logger
+# and leave the original failure-state store and comparison untouched.
+def rel32(rva, data):
+    return rva + len(data) + struct.unpack('<i', data[-4:])[0]
+
+for name, addr, target in [
+    ('step_lea115', 0x67951, 0x7dd6d0),
+    ('step_original115', 0x67958, 0x250520),
+    ('step_patch115', 0x67958, 0x250590),
+    ('step_lea114', 0x65783, 0x73af20),
+    ('step_dialog114', 0x6578c, 0x22f5e0),
+    ('step_log114', 0x657a0, 0x22f610),
+]:
+    assert rel32(addr, native_array(name)) == target, name
+assert native_array('step_original115')[0] == native_array('step_patch115')[0] == 0xe8
+assert len(native_array('step_original115')) == len(native_array('step_patch115')) == 5
+assert native_array('step_original114') == bytes.fromhex('74 14')
+assert native_array('step_patch114') == bytes.fromhex('eb 14')
+assert 0x6578a + 2 + struct.unpack('b', native_array('step_patch114')[1:])[0] == 0x657a0
+print('PASS: both mapgen recovery encodings preserve native failure flow and target nonmodal logging.')
+
 if len(sys.argv) > 1:
     game = Path(sys.argv[1]).read_bytes()
     digest = hashlib.sha256(game).hexdigest()
@@ -62,6 +83,23 @@ if len(sys.argv) > 1:
         assert len(raw) == int(size)
         assert at(int(addr, 16), len(raw)) == raw, name
     print(f'PASS: exact {label} EXE and all 18 native contract guards, the campaign map loader guard, and four hook entries.')
+    step_windows = [
+        (0x68ad1, 'step_default'), (0x67945, 'step_compare115'),
+        (0x67951, 'step_lea115'), (0x67958, 'step_original115'),
+        (0x6795d, 'step_failure115'), (0x2505ab, 'step_log_nonmodal'),
+    ] if modern else [
+        (0x661d3, 'step_default'), (0x65773, 'step_compare114'),
+        (0x65783, 'step_lea114'), (0x6578a, 'step_original114'),
+        (0x6578c, 'step_dialog114'), (0x65791, 'step_failure114'),
+        (0x657a0, 'step_log114'), (0x657a5, 'step_failure114'),
+        (0x22f62b, 'step_log_nonmodal'),
+    ]
+    for addr, name in step_windows:
+        data = native_array(name)
+        assert at(addr, len(data)) == data, (hex(addr), name)
+    message = b'[Error][Mapgen] Generation hit the step limit (%d steps) on seed %u. Failing this building.\n\0'
+    assert at(0x7dd6d0 if modern else 0x73af20, len(message)) == message
+    print(f'PASS: exact {label} mapgen step-limit report, native failure stores and log routing guards.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)
 kernel.VirtualAlloc.argtypes = [C.c_void_p, C.c_size_t, C.c_ulong, C.c_ulong]

@@ -8,7 +8,7 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.3-dev","Rake5000","",115);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.4-dev","Rake5000","",115);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
@@ -82,12 +82,87 @@ static bool write_code(void *at,const void *data,SIZE_T count) {
     DWORD old,ignored;if(!VirtualProtect(at,count,PAGE_EXECUTE_READWRITE,&old)) return false;
     memcpy(at,data,count);VirtualProtect(at,count,old,&ignored);FlushInstructionCache(GetCurrentProcess(),at,count);return true;
 }
+/* Narrow, optional mapgen log routing. Research: dk2-symbol-checks
+ * 78c4b94, handover/115/building-step-limit.md. Do not alter the limit,
+ * terminal state, pending slot, retry loop or global error logger. */
+static const unsigned char step_default[]={0x83,0x7f,0x5c,0x00,0x75,0x07,0xc7,0x47,0x5c,0x00,0x09,0x3d,0x00};
+static const unsigned char step_compare115[]={0x45,0x3b,0xc1,0x7c,0x29};
+static const unsigned char step_compare114[]={0x44,0x3b,0xc2,0x7c,0x3c};
+static const unsigned char step_lea115[]={0x48,0x8d,0x0d,0x78,0x5d,0x77,0x00};
+static const unsigned char step_lea114[]={0x48,0x8d,0x0d,0x96,0x57,0x6d,0x00};
+static const unsigned char step_original115[]={0xe8,0xc3,0x8b,0x1e,0x00};
+static const unsigned char step_patch115[]={0xe8,0x33,0x8c,0x1e,0x00};
+static const unsigned char step_original114[]={0x74,0x14};
+static const unsigned char step_patch114[]={0xeb,0x14};
+static const unsigned char step_dialog114[]={0xe8,0x4f,0x9e,0x1c,0x00};
+static const unsigned char step_log114[]={0xe8,0x6b,0x9e,0x1c,0x00};
+static const unsigned char step_failure115[]={0x41,0xc7,0x87,0x38,0x02,0x00,0x00,0x03,0x00,0x00,0x00};
+static const unsigned char step_failure114[]={0xc7,0x85,0x38,0x02,0x00,0x00,0x03,0x00,0x00,0x00};
+static const unsigned char step_log_nonmodal[]={0x33,0xd2};
+static const char step_format[]="[Error][Mapgen] Generation hit the step limit (%d steps) on seed %u. Failing this building.\n";
+static bool step_applied;
+static uintptr_t step_rva(void) {return build115 ? 0x67958 : 0x6578a;}
+static const unsigned char *step_before(void) {return build115 ? step_original115 : step_original114;}
+static const unsigned char *step_after(void) {return build115 ? step_patch115 : step_patch114;}
+static size_t step_size(void) {return build115 ? sizeof(step_original115) : sizeof(step_original114);}
+static bool step_rel32(uintptr_t rva,const unsigned char *bytes,size_t n,uintptr_t target) {
+    int32_t offset;memcpy(&offset,bytes+n-4,sizeof(offset));
+    return (int64_t)rva+(int64_t)n+offset==(int64_t)target;
+}
+static bool step_guards(void) {
+    uintptr_t format=build115 ? 0x7dd6d0 : 0x73af20;
+    /* Same exact PE identity was established before this optional feature.
+     * Resolve the two function names independently of the scheduler. */
+    if(td_api->ResolveSymbol("ShapeGenerator::Step")!=td_image+(build115 ? 0x67920 : 0x65750) ||
+       td_api->ResolveSymbol("Log::Write")!=td_image+(build115 ? 0x250590 : 0x22f610)) return false;
+    if(!guard_bytes("mapgen report literal",format,(const unsigned char *)step_format,sizeof(step_format)) ||
+       !guard_bytes("mapgen original limit",build115 ? 0x68ad1 : 0x661d3,step_default,sizeof(step_default)) ||
+       !guard_bytes("nonmodal logger",build115 ? 0x2505ab : 0x22f62b,step_log_nonmodal,sizeof(step_log_nonmodal))) return false;
+    if(build115) {
+        return guard_bytes("mapgen comparison",0x67945,step_compare115,sizeof(step_compare115)) &&
+               guard_bytes("mapgen format reference",0x67951,step_lea115,sizeof(step_lea115)) &&
+               guard_bytes("mapgen dialog call",0x67958,step_original115,sizeof(step_original115)) &&
+               guard_bytes("mapgen failure store",0x6795d,step_failure115,sizeof(step_failure115)) &&
+               step_rel32(0x67951,step_lea115,sizeof(step_lea115),format) &&
+               step_rel32(0x67958,step_original115,sizeof(step_original115),0x250520) &&
+               step_rel32(0x67958,step_patch115,sizeof(step_patch115),0x250590);
+    }
+    return guard_bytes("mapgen comparison",0x65773,step_compare114,sizeof(step_compare114)) &&
+           guard_bytes("mapgen format reference",0x65783,step_lea114,sizeof(step_lea114)) &&
+           guard_bytes("mapgen dev-mode branch",0x6578a,step_original114,sizeof(step_original114)) &&
+           guard_bytes("mapgen dialog call",0x6578c,step_dialog114,sizeof(step_dialog114)) &&
+           guard_bytes("mapgen dialog failure store",0x65791,step_failure114,sizeof(step_failure114)) &&
+           guard_bytes("mapgen nonmodal call",0x657a0,step_log114,sizeof(step_log114)) &&
+           guard_bytes("mapgen nonmodal failure store",0x657a5,step_failure114,sizeof(step_failure114)) &&
+           step_rel32(0x65783,step_lea114,sizeof(step_lea114),format) &&
+           step_rel32(0x6578c,step_dialog114,sizeof(step_dialog114),0x22f5e0) &&
+           step_rel32(0x657a0,step_log114,sizeof(step_log114),0x22f610) &&
+           0x6578a+sizeof(step_patch114)+(int8_t)step_patch114[1]==0x657a0;
+}
+static void install_step_recovery(void) {
+    if(!step_guards()) {
+        td_api->Log("Mapgen step-limit recovery unavailable (%s guard mismatch); native dialog retained.",build_label);
+        return;
+    }
+    if(!write_code(td_image+step_rva(),step_after(),step_size())) {
+        td_api->Log("Mapgen step-limit recovery unavailable (write failed); native dialog retained.");
+        return;
+    }
+    step_applied=true;
+    td_api->Log("Mapgen step-limit recovery ready (%s): native 4000000-step failure and retry retained; report routed to game log only.",build_label);
+}
+static void restore_step_recovery(void) {
+    if(step_applied && !memcmp(td_image+step_rva(),step_after(),step_size()))
+        write_code(td_image+step_rva(),step_before(),step_size());
+    step_applied=false;
+}
 static uintptr_t capacity_rva(void) {return build115 ? 0x1833d : 0x180a4;}
 static const unsigned char *capacity_before(void) {return build115 ? capacity_original115 : capacity_original;}
 static const unsigned char *capacity_after(void) {return build115 ? capacity_patch115 : capacity_patch;}
 static size_t capacity_size(void) {return build115 ? sizeof(capacity_original115) : sizeof(capacity_original);}
 static const unsigned char *minimum_before(void) {return build115 ? expected115 : expected;}
 static void restore_patches(void) {
+    restore_step_recovery();
     if(minimum_applied && !memcmp(minimum_target,minimum_patch,sizeof(expected))) write_code(minimum_target,minimum_before(),sizeof(expected));
     if(capacity_applied && !memcmp(td_image+capacity_rva(),capacity_after(),capacity_size())) write_code(td_image+capacity_rva(),capacity_before(),capacity_size());
     minimum_applied=capacity_applied=false;
@@ -273,8 +348,9 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
            api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("%s hook installation failed: %s",build_label,hooks[i].name);goto fail;}
     }
     if(!install_patches()) goto fail;
-    if(build115) api->Log("Ready v6.2.3-dev for Door Kickers 2 v1.15. Exact build 115.");
-    else api->Log("Ready v6.2.3-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    install_step_recovery();
+    if(build115) api->Log("Ready v6.2.4-dev for Door Kickers 2 v1.15. Exact build 115.");
+    else api->Log("Ready v6.2.4-dev for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();

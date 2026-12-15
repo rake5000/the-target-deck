@@ -43,3 +43,8 @@ Source 3e6de191923bf799081d60d53054531df1aabe96; validation run 46904128514. Use
 
 - User observed day 8 native scheduling reject 226 candidates via `fromDay/untilDay` and zero for lack of free space. Existing fixtures checked relative days only. The 115 adapter now offsets only temporary cloned windows by the previous campaign duration; 114-B retains its existing relative dates. This is a targeted inference from the observed failure, pending native confirmation.
 - Model both native date conventions across three weeks through the actual generation pre/post adapter. Require native candidates before shortfall repair, both capture-day selections, unchanged source dates, and bounded new map count. Validate continuing the existing week-one save in game.
+
+## Building generation recovery (6.2.4-dev)
+
+- Research: dk2-symbol-checks `78c4b94`, `handover/115/building-step-limit.md`. Preserve the 4,000,000-step default, failure state 3, native cleanup/retry, and other dialogs. Only the exact step-limit report becomes nonmodal. Guard the selected build's symbols, literal, comparison, branch/call and failure stores. If optional guards fail, keep the native dialog and report the unavailable feature separately from core readiness.
+- Verify original instruction windows and replacement relative targets on both builds; restore only owned patch bytes on unload. Existing scheduler guard counts and installer marker stay intact. The patch also covers editor preview. Verify actual generation completes without a step-limit modal; inspect the native game log for the failed seed and recovery. No finite outer retry bound has been established; repeated failures remain logged, not silently discarded. No new retry controller or speculative cap increase.
