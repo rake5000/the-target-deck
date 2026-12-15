@@ -8,11 +8,12 @@
 #include "third_party/dk2ml/dk2ml.h"
 #include "target_deck_patches.h"
 #include "td_intel.h"
-DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.1-dev","Rake5000","",114);
+DK2ML_PLUGIN_MANIFEST(3,"THE TARGET DECK","6.2.2-dev","Rake5000","",115);
 static const DK2ML_API *td_api;
 static unsigned char *td_image,*minimum_target,*minimum_thunk;
 static unsigned char minimum_patch[sizeof(expected)];
-static bool minimum_applied,capacity_applied;
+static bool minimum_applied,capacity_applied,build115;
+static const char *build_label="114-B";
 /* 114-B allocates both maps and result records using old_count+21 in RSI.
  * Three-byte EAX adjustment, not the four-byte 114-A R15D instruction. */
 static const unsigned char capacity_original[]={0x83,0xc0,0x15};
@@ -25,17 +26,47 @@ static const unsigned char maximum_guard[]={0x45,0x8b,0x44,0x24,0x3c};
 static const unsigned char count_store_guard[]={0x44,0x89,0x64,0x24,0x54};
 static const unsigned char continuation_guard[]={0x45,0x85,0xe4,0x0f,0x84,0xb4,0x06,0,0,0x4c,0x8b,0x85,0xe8,0x20,0,0};
 static const unsigned char mission_stride_guard[]={0x48,0x05,0xf0,0,0,0};
+/* 115 uses the four-byte R15D capacity adjustment and the R11D scheduler. */
+static const unsigned char capacity_input_guard115[]={0x44,0x8b,0xb9,0xa4,0x00,0x00,0x00,0x4c,0x8b,0xe2,0x0f,0x29,0xb4,0x24,0x80,0x21,0x00,0x00};
+static const unsigned char capacity_original115[]={0x41,0x83,0xc7,0x15};
+static const unsigned char capacity_consumer_guard115[]={0x49,0x63,0xf7,0x48,0xf7,0xe6};
+static const unsigned char stride_guard115[]={0xb8,0xd0,0x00,0x00,0x00,0x44,0x0f,0x29,0x8c,0x24,0x50,0x21,0x00,0x00,0x49,0x63,0xf7,0x48,0xf7,0xe6};
+static const unsigned char result_stride_guard115[]={0xb8,0x60,0x02,0x00,0x00,0x48,0xf7,0xe6};
+static const unsigned char maximum_guard115[]={0x44,0x8b,0x47,0x3c};
+static const unsigned char count_store_guard115[]={0x44,0x89,0x5c,0x24,0x58};
+static const unsigned char continuation_guard115[]={0x45,0x85,0xdb,0x0f,0x84,0x38,0x08,0x00,0x00,0x32,0xc0};
+static const unsigned char mission_stride_guard115[]={0x48,0x69,0xd8,0xf0,0x00,0x00,0x00};
+static const unsigned char filename_guard115[]={0x40,0x53,0x55,0x56,0x57,0x41,0x56,0x48,0x81,0xec,0x40,0x04,0x00,0x00,0x44,0x8b,0xf2,0x48,0x8b,0xf9};
+static const unsigned char lookup_guard115[]={0x40,0x53,0x55,0x56,0x57,0x48,0x83,0xec,0x28,0x8b,0xb9,0xd8,0xe2,0x0f,0x00,0x33,0xdb,0x48,0x8b,0xea,0x3b,0xdf,0x7d,0x21,0x48,0x8b,0xb1,0xd0,0xe2,0x0f,0x00,0x90};
+static const unsigned char map_load_guard115[]={0x40,0x53,0x56,0x57,0x41,0x56,0x48,0x83,0xec,0x28,0x48,0x8b,0x05,0x3f,0x02,0xfd,0x00,0x33,0xdb};
+static const unsigned char pick_guard115[]={0x48,0x89,0x6c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x57,0x48,0x83,0xec,0x20,0x48,0x8b,0x35,0x52,0x81,0xf3,0x00,0x41,0x8b,0xe8,0x44,0x8b,0xca};
+static const unsigned char picker_call_guard115[]={0x8b,0x93,0xc8,0x00,0x00,0x00,0x48,0x8b,0x8b,0xc0,0x00,0x00,0x00,0x44,0x8b,0x84,0x37,0xa8,0x00,0x00,0x00,0xe8,0x77,0xcd,0x19,0x00,0x4c,0x8b,0xa5,0xe8,0x20,0x00,0x00,0x89,0x84,0x37,0xb8,0x00,0x00,0x00};
+static const unsigned char picker_inline_guard115[]={0x45,0x85,0xdb,0x74,0x70,0x8d,0x85,0x25,0xbc,0x9f,0x25,0x33,0xd2,0x8b,0xc8,0xc1,0xe9,0x08,0x33,0xc8,0x81,0xc1,0xa4,0x1d,0xe3,0x68,0x8b,0xc1,0xc1,0xe0,0x08,0x33,0xc1,0x69,0xc8,0xe9,0xc4,0x56,0x1b,0x8b,0xc1,0xc1,0xe8,0x08,0x33,0xc1,0x41,0xf7,0xf3};
+static const unsigned char reward_fields_guard115[]={0x8b,0x81,0x98,0x00,0x00,0x00,0x48,0x8b,0xf2,0x48,0x8b,0x5a,0x08,0x89,0x42,0x6c,0x8b,0x81,0x9c,0x00,0x00,0x00,0x89,0x42,0x70};
+static const unsigned char render_progress_guard115[]={0x49,0x8b,0xf0};
+static const unsigned char next_day_field_guard115[]={0x44,0x8b,0xb1,0x9c,0x00,0x00,0x00};
+static const unsigned char capacity_patch115[]={0x41,0x83,0xc7,0x1c};
 static bool guard_bytes(const char *name,uintptr_t rva,const unsigned char *want,size_t n) {
     const unsigned char *actual=td_image+rva;
     for(size_t i=0;i<n;++i) if(actual[i]!=want[i]) {
-        td_api->Log("114-B guard failed: %s RVA 0x%llx expected %02x actual %02x",
-                    name,(unsigned long long)(rva+i),(unsigned)want[i],(unsigned)actual[i]);
+        td_api->Log("%s guard failed: %s RVA 0x%llx expected %02x actual %02x",
+                    build_label,name,(unsigned long long)(rva+i),(unsigned)want[i],(unsigned)actual[i]);
         return false;
     }
     return true;
 }
 #define TD_GUARD(name,rva,bytes) guard_bytes(name,rva,bytes,sizeof(bytes))
 static bool scheduler_guards(void) {
+    if(build115) return TD_GUARD("allocation input",0x1832b,capacity_input_guard115) &&
+               TD_GUARD("capacity",0x1833d,capacity_original115) &&
+               TD_GUARD("capacity consumer",0x18363,capacity_consumer_guard115) &&
+               TD_GUARD("map allocation stride",0x18355,stride_guard115) &&
+               TD_GUARD("result allocation stride",0x18438,result_stride_guard115) &&
+               TD_GUARD("configured maximum",0x1871f,maximum_guard115) &&
+               TD_GUARD("initial count local",0x18784,count_store_guard115) &&
+               TD_GUARD("minimum block",0x18789,expected115) &&
+               TD_GUARD("minimum continuation",0x1879d,continuation_guard115) &&
+               TD_GUARD("mission stride",0x18817,mission_stride_guard115);
     return TD_GUARD("allocation input",0x1809b,capacity_input_guard) &&
            TD_GUARD("capacity",0x180a4,capacity_original) &&
            TD_GUARD("capacity consumer",0x180af,capacity_consumer_guard) &&
@@ -51,22 +82,29 @@ static bool write_code(void *at,const void *data,SIZE_T count) {
     DWORD old,ignored;if(!VirtualProtect(at,count,PAGE_EXECUTE_READWRITE,&old)) return false;
     memcpy(at,data,count);VirtualProtect(at,count,old,&ignored);FlushInstructionCache(GetCurrentProcess(),at,count);return true;
 }
+static uintptr_t capacity_rva(void) {return build115 ? 0x1833d : 0x180a4;}
+static const unsigned char *capacity_before(void) {return build115 ? capacity_original115 : capacity_original;}
+static const unsigned char *capacity_after(void) {return build115 ? capacity_patch115 : capacity_patch;}
+static size_t capacity_size(void) {return build115 ? sizeof(capacity_original115) : sizeof(capacity_original);}
+static const unsigned char *minimum_before(void) {return build115 ? expected115 : expected;}
 static void restore_patches(void) {
-    if(minimum_applied && !memcmp(minimum_target,minimum_patch,sizeof(expected))) write_code(minimum_target,expected,sizeof(expected));
-    if(capacity_applied && !memcmp(td_image+0x180a4,capacity_patch,sizeof(capacity_patch))) write_code(td_image+0x180a4,capacity_original,sizeof(capacity_original));
+    if(minimum_applied && !memcmp(minimum_target,minimum_patch,sizeof(expected))) write_code(minimum_target,minimum_before(),sizeof(expected));
+    if(capacity_applied && !memcmp(td_image+capacity_rva(),capacity_after(),capacity_size())) write_code(td_image+capacity_rva(),capacity_before(),capacity_size());
     minimum_applied=capacity_applied=false;
     /* Executable storage remains allocated until exit in case a call is active. */
 }
 static bool install_patches(void) {
-    minimum_target=td_image+0x184f5;
+    minimum_target=td_image+(build115 ? 0x18789 : 0x184f5);
     if(!scheduler_guards()) return false;
-    minimum_thunk=VirtualAlloc(NULL,sizeof(body)+14,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+    const unsigned char *code=build115 ? body115 : body;
+    size_t code_size=build115 ? sizeof(body115) : sizeof(body);
+    minimum_thunk=VirtualAlloc(NULL,code_size+14,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     if(!minimum_thunk) return false;
-    memcpy(minimum_thunk,body,sizeof(body));jump_to(minimum_thunk+sizeof(body),minimum_target+sizeof(expected));
-    DWORD old;if(!VirtualProtect(minimum_thunk,sizeof(body)+14,PAGE_EXECUTE_READ,&old)) return false;
-    FlushInstructionCache(GetCurrentProcess(),minimum_thunk,sizeof(body)+14);
+    memcpy(minimum_thunk,code,code_size);jump_to(minimum_thunk+code_size,minimum_target+sizeof(expected));
+    DWORD old;if(!VirtualProtect(minimum_thunk,code_size+14,PAGE_EXECUTE_READ,&old)) return false;
+    FlushInstructionCache(GetCurrentProcess(),minimum_thunk,code_size+14);
     memset(minimum_patch,0x90,sizeof(expected));jump_to(minimum_patch,minimum_thunk);
-    if(!write_code(td_image+0x180a4,capacity_patch,sizeof(capacity_patch))) return false;
+    if(!write_code(td_image+capacity_rva(),capacity_after(),capacity_size())) return false;
     capacity_applied=true;
     if(!write_code(minimum_target,minimum_patch,sizeof(expected))) {restore_patches();return false;}
     minimum_applied=true;return true;
@@ -113,7 +151,7 @@ static void render_post(DK2ML_Regs *r,void *user) {
 static void **game_client;
 static int (*find_map_index)(void *, const char *);
 static int (*get_or_create_campaign_map_index)(const char *);
-/* Native 1.14 filename lookup traverses this same map pointer list.
+/* Native 1.14-B and 1.15 filename lookup traverses this same map pointer list.
  * The former GetMapByIndex helper was removed. */
 static void *map_at(void *client,int index) {
     int count; void **items; void *map;
@@ -139,38 +177,48 @@ static void oversize(const char *file,int width,int height) {
     static bool reported;if(reported) return;reported=true;
     td_api->Log("Excluded generated terrain %dx%d above 1024m2: %s",width,height,file);
 }
-static struct {
-    const char *name;uintptr_t rva;int count;unsigned char bytes[16];DK2ML_PreFn pre;DK2ML_PostFn post;void *target;
-} hooks[]={
+typedef struct {
+    const char *name;uintptr_t rva;int count;unsigned char bytes[20];DK2ML_PreFn pre;DK2ML_PostFn post;void *target;
+} TdHook;
+static TdHook hooks114[]={
  {"AddContent_ToD",0x18070,14,{0x48,0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,8,0x55,0x53,0x56,0x57},generation_pre,generation_post,NULL},
  {"CampaignProgress::NextDay",0x1e000,11,{0x48,0x8b,0xc4,0x53,0x48,0x81,0xec,0,5,0,0},day_pre,day_post,NULL},
  {"CampaignProgress::AddRewardsToMap",0x1ec20,15,{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20},rewards_pre,NULL,NULL},
  {"GameGUI::Campaign_UpdateProgressPage",0x10e590,16,{0x48,0x85,0xd2,0x0f,0x84,0x4a,0x08,0,0,0x48,0x8b,0xc4,0x48,0x89,0x48,0x08},render_pre,render_post,NULL}
 };
+static TdHook hooks115[]={
+ {"AddContent_ToD",0x18300,14,{0x48,0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,0x08,0x55,0x53,0x56,0x57},generation_pre,generation_post,NULL},
+ {"CampaignProgress::NextDay",0x1e310,11,{0x48,0x8b,0xc4,0x57,0x48,0x81,0xec,0x70,0x06,0x00,0x00},day_pre,day_post,NULL},
+ {"CampaignProgress::AddRewardsToMap",0x1f3f0,12,{0x40,0x53,0x55,0x56,0x57,0x48,0x81,0xec,0x28,0x04,0x00,0x00},rewards_pre,NULL,NULL},
+ {"GameGUI::Campaign_UpdateProgressPage",0x11dfd0,20,{0x48,0x85,0xd2,0x0f,0x84,0x22,0x0e,0x00,0x00,0x48,0x8b,0xc4,0x48,0x89,0x50,0x10,0x48,0x89,0x48,0x08},render_pre,render_post,NULL}
+};
 DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *info) {
     (void)info;td_api=api;
     int version=api->GetGameVersion();
-    if(version!=114) {
-        api->Log("Unsupported Door Kickers 2 version %d; this build requires 114.",version);return 1;
+    if(version!=114 && version!=115) {
+        api->Log("Unsupported Door Kickers 2 version %d; requires exact 114-B or 115.",version);return 1;
     }
+    build115=version==115;build_label=build115 ? "115" : "114-B";
+    TdHook *hooks=build115 ? hooks115 : hooks114;
     if(GetModuleHandleW(L"DK2TourMissionMinimum.addon64")) {
         api->Log("The legacy DK2TourMissionMinimum ReShade add-on is also loaded. Remove it before using this module.");return 1;
     }
-    void *symbol=api->ResolveSymbol("AddContent_ToD");if(!symbol) {api->Log("114-B: AddContent_ToD missing.");return 1;}
-    td_image=(unsigned char *)symbol-0x18070;
+    void *symbol=api->ResolveSymbol("AddContent_ToD");if(!symbol) {api->Log("%s: AddContent_ToD missing.",build_label);return 1;}
+    td_image=(unsigned char *)symbol-hooks[0].rva;
     IMAGE_DOS_HEADER dos;IMAGE_NT_HEADERS64 nt;
     if(!read_at(td_image,&dos,sizeof(dos)) || dos.e_magic!=IMAGE_DOS_SIGNATURE ||
        dos.e_lfanew<=0 || dos.e_lfanew>0x1000 ||
        !read_at(td_image+dos.e_lfanew,&nt,sizeof(nt)) || nt.Signature!=IMAGE_NT_SIGNATURE ||
        nt.OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR64_MAGIC ||
-       nt.FileHeader.TimeDateStamp!=0x6b0fe9fc || nt.OptionalHeader.SizeOfImage!=0x14a5000) {
-        api->Log("Unsupported executable identity; Target Deck 6.2.1-dev requires DK2 114-B.");return 1;
+       nt.FileHeader.TimeDateStamp!=(build115 ? 0x6b212e63u : 0x6b0fe9fcu) ||
+       nt.OptionalHeader.SizeOfImage!=(build115 ? 0x155d000u : 0x14a5000u)) {
+        api->Log("Unsupported executable identity; Target Deck requires exact DK2 %s.",build_label);return 1;
     }
     /* Check every symbol and original byte before enabling any callbacks. */
     for(unsigned i=0;i<4;++i) {
         hooks[i].target=api->ResolveSymbol(hooks[i].name);
         if(hooks[i].target!=td_image+hooks[i].rva) {
-            api->Log("114-B symbol address mismatch: %s expected %p actual %p",hooks[i].name,td_image+hooks[i].rva,hooks[i].target);return 1;
+            api->Log("%s symbol address mismatch: %s expected %p actual %p",build_label,hooks[i].name,td_image+hooks[i].rva,hooks[i].target);return 1;
         }
         if(!guard_bytes(hooks[i].name,hooks[i].rva,hooks[i].bytes,hooks[i].count)) return 1;
     }
@@ -190,16 +238,26 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
     static const unsigned char render_progress_guard[]={0x49,0x8b,0xf0};
     static const unsigned char next_day_field_guard[]={0x44,0x8b,0x83,0x9c,0,0,0};
     const struct {const char *name;const void *ptr;uintptr_t rva;} bindings[]={
-        {"TOD_GetMapUniqueName",(void *)td_filename,0x17ca0},
-        {"g_pGameClient",(void *)game_client,0x1039c60},
-        {"GameClient::GetMapIndexByFileName",(void *)find_map_index,0x17f700},
-        {"Campaign_GetOrCreateMapIndex",(void *)get_or_create_campaign_map_index,0x10c0d0},
-        {"RandomMap_PickEnemyGroup",(void *)td_pick_group,0x19deb0}
+        {"TOD_GetMapUniqueName",(void *)td_filename,build115 ? 0x17f60 : 0x17ca0},
+        {"g_pGameClient",(void *)game_client,build115 ? 0x10ec2b0 : 0x1039c60},
+        {"GameClient::GetMapIndexByFileName",(void *)find_map_index,build115 ? 0x1957d0 : 0x17f700},
+        {"Campaign_GetOrCreateMapIndex",(void *)get_or_create_campaign_map_index,build115 ? 0x11c060 : 0x10c0d0},
+        {"RandomMap_PickEnemyGroup",(void *)td_pick_group,build115 ? 0x1b5960 : 0x19deb0}
     };
     for(unsigned i=0;i<sizeof(bindings)/sizeof(bindings[0]);++i) if(bindings[i].ptr!=td_image+bindings[i].rva) {
-        api->Log("114-B symbol address mismatch: %s expected %p actual %p",bindings[i].name,td_image+bindings[i].rva,bindings[i].ptr);return 1;
+        api->Log("%s symbol address mismatch: %s expected %p actual %p",build_label,bindings[i].name,td_image+bindings[i].rva,bindings[i].ptr);return 1;
     }
-    if(!TD_GUARD("filename generator",0x17ca0,filename_guard) ||
+    if(build115) {
+        if(!(TD_GUARD("filename generator",0x17f60,filename_guard115) &&
+               TD_GUARD("map list lookup",0x1957d0,lookup_guard115) &&
+               TD_GUARD("campaign map loader",0x11c060,map_load_guard115) &&
+               TD_GUARD("enemy picker",0x1b5960,pick_guard115) &&
+               TD_GUARD("enemy picker call",0x18bcf,picker_call_guard115) &&
+               TD_GUARD("enemy picker inline selection",0x1b59f0,picker_inline_guard115) &&
+               TD_GUARD("reward fields",0x1f3fc,reward_fields_guard115) &&
+               TD_GUARD("render progress parameter",0x11dffa,render_progress_guard115) &&
+               TD_GUARD("next day field",0x1e366,next_day_field_guard115))) return 1;
+    } else if(!TD_GUARD("filename generator",0x17ca0,filename_guard) ||
        !TD_GUARD("map list lookup",0x17f700,lookup_guard) ||
        !TD_GUARD("campaign map loader",0x10c0d0,map_load_guard) ||
        !TD_GUARD("enemy picker",0x19deb0,pick_guard) ||
@@ -212,10 +270,11 @@ DK2ML_EXPORT int DK2ML_PluginInit(const DK2ML_API *api,const DK2ML_PluginInfo *i
     td_resolve=resolve_map;td_load_campaign_map=load_campaign_map;td_oversize_report=oversize;
     for(unsigned i=0;i<4;++i) {
         if(api->CreateSafeHook(hooks[i].target,hooks[i].pre,hooks[i].post,NULL)!=DK2ML_OK ||
-           api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("114-B hook installation failed: %s",hooks[i].name);goto fail;}
+           api->EnableHook(hooks[i].target)!=DK2ML_OK) {api->Log("%s hook installation failed: %s",build_label,hooks[i].name);goto fail;}
     }
     if(!install_patches()) goto fail;
-    api->Log("Ready v6.2.1-dev for Door Kickers 2 v1.14. Exact build 114-B.");
+    if(build115) api->Log("Ready v6.2.2-dev for Door Kickers 2 v1.15. Exact build 115.");
+    else api->Log("Ready v6.2.2-dev for Door Kickers 2 v1.14. Exact build 114-B.");
     return 0;
 fail:
     restore_patches();

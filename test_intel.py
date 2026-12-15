@@ -78,5 +78,5 @@ print("PASS: empty, truncated and one-per-day engine schedules receive 2 ordinar
 
 dll.run_114_layout_tests.restype=C.c_int
 line=dll.run_114_layout_tests()
-assert not line, f'1.14 ABI adapter regression at C line {line}'
+assert not line, f'campaign ABI adapter regression at C line {line}'
 print('PASS: independent enemy-group lists, final-seed native picker contract, legacy flag reset on new binding, and bounded map lookup.')

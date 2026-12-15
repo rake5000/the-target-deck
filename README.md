@@ -1,8 +1,10 @@
 # THE TARGET DECK
 
-Native module source for THE TARGET DECK v6.1.2, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the Windows x64 game build 114-B (the 1.14 silent update) with DK2 Modloader 2.0.2 or newer (tested with 2.0.2). Earlier executable builds are deliberately rejected by this native module. The validated 114-A source is retained at commit 02fbcec71994b042d7c1d240d1bf4e27d4af32ae.
+Native module source for THE TARGET DECK v6.2.2-dev, a procedural Tour of Duty for Door Kickers 2. The module schedules daily missions, selects compact procedural maps, and handles intel and locked targets. It targets the exact Windows x64 game builds 114-B (the 1.14 silent update) and 115 (1.15) with DK2 Modloader API 3. The 115 port uses the pinned static research; local build and in-game validation are pending. The manifest advertises 115; the native loader checks the exact profile independently. Other executable identities are rejected. The validated 114-A source is retained at commit 02fbcec71994b042d7c1d240d1bf4e27d4af32ae.
 
 ## Release notes
+
+Version 6.2.2-dev adds a separate DK2 1.15 native profile for campaign hooks, map loading, enemy selection, and the daily scheduler. The 114-B profile remains intact. Campaign identity, assets, policies and serialized fields are unchanged. The regression fixture checks either exact executable and exercises both scheduler and capacity instruction variants.
 
 Version 6.2.1-dev fixes missing intel on generated Abduction missions whose maps had not been opened yet. When the campaign screen opens, the Deck loads eligible mission headers and awards one intel on victory for actual Abduction missions.
 

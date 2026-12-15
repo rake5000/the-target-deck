@@ -13,6 +13,7 @@ def array(name):
     return bytes(int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]{2})\b', content))
 
 expected, body = array('expected'), array('body')
+expected115, body115 = array('expected115'), array('body115')
 native = (folder / 'target_deck_native.c').read_text(encoding='utf-8')
 def native_array(name):
     match = re.search(r'\b' + name + r'\[\]\s*=\s*\{(.*?)\};', native, re.S)
@@ -21,12 +22,19 @@ def native_array(name):
 
 if len(sys.argv) > 1:
     game = Path(sys.argv[1]).read_bytes()
-    assert hashlib.sha256(game).hexdigest() == '9847f612b2ccd97f98a0d8dcddfdbae53e23bc24ad6531db8c5e56b8b0a93b90', 'Wrong 114-B EXE'
+    digest = hashlib.sha256(game).hexdigest()
+    identities = {
+        '9847f612b2ccd97f98a0d8dcddfdbae53e23bc24ad6531db8c5e56b8b0a93b90': ('114-B', 0x6b0fe9fc, 0x14a5000),
+        '1c9fda2b94e75838c8908f41ab955d4254af4b765e618527c7e584b7fd1180f8': ('115', 0x6b212e63, 0x155d000),
+    }
+    assert digest in identities, 'Wrong EXE: expected exact 114-B or 115'
+    label, timestamp, image_size = identities[digest]
+    modern = label == '115'
     pe = struct.unpack_from('<I', game, 0x3c)[0]
-    assert struct.unpack_from('<I', game, pe + 8)[0] == 0x6b0fe9fc
+    assert struct.unpack_from('<I', game, pe + 8)[0] == timestamp
     count = struct.unpack_from('<H', game, pe + 6)[0]
     optional = pe + 24
-    assert struct.unpack_from('<I', game, optional + 56)[0] == 0x14a5000
+    assert struct.unpack_from('<I', game, optional + 56)[0] == image_size
     table = optional + struct.unpack_from('<H', game, pe + 20)[0]
     def at(rva, size):
         for i in range(count):
@@ -35,19 +43,25 @@ if len(sys.argv) > 1:
                 offset = raw_offset + rva - start
                 return game[offset:offset+size]
         raise AssertionError(f'RVA outside file-backed section: {rva:#x}')
-    assert at(0x184f5, len(expected)) == expected
-    guards = re.findall(r'TD_GUARD\("[^"]+",(0x[0-9a-f]+),(\w+)\)', native)
-    assert len(guards) == 19 and ('0x10c0d0', 'map_load_guard') in guards, guards
+    original = expected115 if modern else expected
+    assert at(0x18789 if modern else 0x184f5, len(original)) == original
+    all_guards = re.findall(r'TD_GUARD\("[^"]+",(0x[0-9a-f]+),(\w+)\)', native)
+    assert len(all_guards) == 38, all_guards
+    guards = [(addr, name) for addr, name in all_guards if name.endswith('115') == modern]
+    loader = ('0x11c060', 'map_load_guard115') if modern else ('0x10c0d0', 'map_load_guard')
+    assert len(guards) == 19 and loader in guards, guards
+    assert len({addr for addr, name in guards}) == 19
     for addr, name in guards:
-        data = expected if name == 'expected' else native_array(name)
+        data = original if name in ('expected', 'expected115') else native_array(name)
         assert at(int(addr, 16), len(data)) == data, (addr, name)
-    hooks = re.findall(r'\{"([^"]+)",(0x[0-9a-f]+),(\d+),\{([^}]+)\}', native)
+    hook_table = native.split('static TdHook hooks115[]={' if modern else 'static TdHook hooks114[]={', 1)[1].split('};', 1)[0]
+    hooks = re.findall(r'\{"([^"]+)",(0x[0-9a-f]+),(\d+),\{([^}]+)\}', hook_table)
     assert len(hooks) == 4, hooks
     for name, addr, size, data in hooks:
         raw = bytes(int(x.strip(), 0) for x in data.split(','))
         assert len(raw) == int(size)
         assert at(int(addr, 16), len(raw)) == raw, name
-    print('PASS: exact 114-B EXE and all 18 native contract guards, the campaign map loader guard, and four hook entries.')
+    print(f'PASS: exact {label} EXE and all 18 native contract guards, the campaign map loader guard, and four hook entries.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)
 kernel.VirtualAlloc.argtypes = [C.c_void_p, C.c_size_t, C.c_ulong, C.c_ulong]
@@ -68,27 +82,37 @@ def executable(code):
     return address
 
 try:
-    stub = executable(body + b'\xc3')
-    # Save R12; reproduce the native initialized stack local (stub RSP+0x54
-    # is wrapper RSP+0x4c after CALL), then return both results.
-    wrapper = bytes.fromhex('41 54 48 83 ec 60 41 89 d0 41 89 cc 44 89 64 24 4c 48 b8')
-    wrapper += struct.pack('<Q', stub)
-    wrapper += bytes.fromhex('ff d0 44 89 e0 8b 54 24 4c c1 e2 08 09 d0 48 83 c4 60 41 5c c3')
-    function = C.CFUNCTYPE(C.c_int, C.c_int, C.c_int)(executable(wrapper))
-    cases = 0
-    for cap in [0, 1, 2, 3, 4, 203, 303, 999]:
-        for count in [1, 2, 3]:
-            result = function(count, cap)
-            want = 3 if cap == 303 else max(2, count) if cap == 203 else min(count, cap) if cap else count
-            assert result == want | (want << 8), (count, cap, result, want)
-            cases += 1
-    print(f'PASS: {cases} native machine-code cases; original caps preserved, opt-in minimum enforced.')
-    # Exercise exact same-size allocation instruction in isolation too.
-    for name, delta in [('capacity_original',21),('capacity_patch',28)]:
-        cap_func = C.CFUNCTYPE(C.c_int, C.c_int)(executable(b'\x89\xc8' + native_array(name) + b'\xc3'))
-        for old_count in [0,1,21,28,140,1000]:
-            assert cap_func(old_count) == old_count + delta
-    print('PASS: 12 capacity machine-code cases; native old_count+21 and patched old_count+28.')
+    for label, code, wrapper_pre, wrapper_post, suffix in [
+        ('114-B', body,
+         '41 54 48 83 ec 60 41 89 d0 41 89 cc 44 89 64 24 4c 48 b8',
+         'ff d0 44 89 e0 8b 54 24 4c c1 e2 08 09 d0 48 83 c4 60 41 5c c3', ''),
+        ('115', body115,
+         '41 54 48 83 ec 60 41 89 d0 41 89 cb 44 89 5c 24 50 48 b8',
+         'ff d0 44 89 d8 8b 54 24 50 c1 e2 08 09 d0 48 83 c4 60 41 5c c3', '115'),
+    ]:
+        stub = executable(code + b'\xc3')
+        # The wrapper initializes the native count register and stack local.
+        # CALL shifts the local by 8 bytes: 0x4c/0x50 -> 0x54/0x58.
+        wrapper = bytes.fromhex(wrapper_pre) + struct.pack('<Q', stub) + bytes.fromhex(wrapper_post)
+        function = C.CFUNCTYPE(C.c_int, C.c_int, C.c_int)(executable(wrapper))
+        cases = 0
+        for cap in [0, 1, 2, 3, 4, 203, 303, 999]:
+            for count in range(6):
+                result = function(count, cap)
+                want = 3 if cap == 303 else max(2, count) if cap == 203 else min(count, cap) if cap else count
+                assert result == want | (want << 8), (label, count, cap, result, want)
+                cases += 1
+        print(f'PASS: {cases} native machine-code cases ({label}); original caps preserved, opt-in minimum enforced.')
+        for name, delta in [('capacity_original',21),('capacity_patch',28)]:
+            instruction = native_array(name + suffix)
+            assert len(instruction) == (4 if suffix else 3)
+            # Preserve the nonvolatile R15 register in the 115 wrapper.
+            prefix = bytes.fromhex('41 57 41 89 cf' if suffix else '89 c8')
+            tail = bytes.fromhex('44 89 f8 41 5f c3' if suffix else 'c3')
+            cap_func = C.CFUNCTYPE(C.c_int, C.c_int)(executable(prefix + instruction + tail))
+            for old_count in [0,1,21,28,140,1000]:
+                assert cap_func(old_count) == old_count + delta
+        print(f'PASS: 12 capacity machine-code cases ({label}); native old_count+21 and patched old_count+28.')
 finally:
     for allocation in reversed(allocations):
         kernel.VirtualFree(allocation, 0, 0x8000)

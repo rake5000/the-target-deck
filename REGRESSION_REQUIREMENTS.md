@@ -1,6 +1,6 @@
 # Target Deck compatibility regression requirements
 
-Baseline: v6.1.0, DK2 1.13. Port scope is DK2 1.14 only; retain the old release separately. Do not change the campaign XML, settings, pool or identity.
+Baseline: v6.1.0, DK2 1.13. Current port scope is exact DK2 114-B and 115; retain the earlier releases separately. Do not change the campaign XML, settings, pool or identity.
 
 ## Policy invariants from source and existing executable fixtures
 
@@ -31,3 +31,10 @@ Baseline: v6.1.0, DK2 1.13. Port scope is DK2 1.14 only; retain the old release 
 ## Local 114-B verification (6.1.2-dev)
 
 Source 3e6de191923bf799081d60d53054531df1aabe96; validation run 46904128514. User confirmed nine clean passes: initialization, existing campaign load, new campaign generation, daily mission count, capture guarantees, procedural maps/enemy groups, capture rewards/locked targets, skipped target persistence, save/reload. Week continuation completed after a recoverable procedural building-generation warning and manual Ignore; this is a qualified pass, not a clean pass. Release 6.1.2 changes version strings and documentation only. Retain the issue as an open observation; no speculative generator changes.
+
+## 115 additions (6.2.2-dev)
+
+- Use the exact 115 EXE/PDB identity from pinned research `78a6a0254010dd4c62761f8251c925eb8b65a8c9`. Preserve the 114-B path. Verify all 18 native contract guards plus the campaign map loader guard and four independent hook entries against the selected executable.
+- Both allocation arrays use R15D +21 in vanilla, patched to +28. The scheduler uses R11D count, R8D cap and [RSP+0x58] count local; [RSP+0x54] is a byte flag, not a count. Preserve zero cap and signed minimum semantics, exact continuation and restoration on partial failure.
+- The enemy picker helper is inlined; guard its native call, entry and nonzero-count selection block rather than an obsolete helper call. The map list offsets and campaign layouts are shared with 114-B. Preserve independent copied lists, final seed selection, missing-map recovery and existing saves.
+- The manifest advertises 115. The ready marker is emitted only after all guards, four hooks and both scheduler patches are installed. Run the existing policy fixture and both native thunk fixtures locally, with the selected exact EXE. No runtime loading or save compatibility claim until user validation.
