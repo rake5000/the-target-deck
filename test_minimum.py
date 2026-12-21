@@ -26,9 +26,9 @@ def rel32(rva, data):
     return rva + len(data) + struct.unpack('<i', data[-4:])[0]
 
 for name, addr, target in [
-    ('step_lea115', 0x67951, 0x7dd6d0),
-    ('step_original115', 0x67958, 0x250520),
-    ('step_patch115', 0x67958, 0x250590),
+    ('step_lea115', 0x67961, 0x7e1810),
+    ('step_original115', 0x67968, 0x250eb0),
+    ('step_patch115', 0x67968, 0x250f20),
     ('step_lea114', 0x65783, 0x73af20),
     ('step_dialog114', 0x6578c, 0x22f5e0),
     ('step_log114', 0x657a0, 0x22f610),
@@ -46,11 +46,11 @@ if len(sys.argv) > 1:
     digest = hashlib.sha256(game).hexdigest()
     identities = {
         '9847f612b2ccd97f98a0d8dcddfdbae53e23bc24ad6531db8c5e56b8b0a93b90': ('114-B', 0x6b0fe9fc, 0x14a5000),
-        '1c9fda2b94e75838c8908f41ab955d4254af4b765e618527c7e584b7fd1180f8': ('115', 0x6b212e63, 0x155d000),
+        'e22b6132eb136bc114be9705a97bef50509bf2f16b1dcb89abf5ac20ec6cf45c': ('116', 0x6b297a2e, 0x1569000),
     }
-    assert digest in identities, 'Wrong EXE: expected exact 114-B or 115'
+    assert digest in identities, 'Wrong EXE: expected exact 114-B or 116'
     label, timestamp, image_size = identities[digest]
-    modern = label == '115'
+    modern = label == '116'
     pe = struct.unpack_from('<I', game, 0x3c)[0]
     assert struct.unpack_from('<I', game, pe + 8)[0] == timestamp
     count = struct.unpack_from('<H', game, pe + 6)[0]
@@ -65,11 +65,11 @@ if len(sys.argv) > 1:
                 return game[offset:offset+size]
         raise AssertionError(f'RVA outside file-backed section: {rva:#x}')
     original = expected115 if modern else expected
-    assert at(0x18789 if modern else 0x184f5, len(original)) == original
+    assert at(0x18799 if modern else 0x184f5, len(original)) == original
     all_guards = re.findall(r'TD_GUARD\("[^"]+",(0x[0-9a-f]+),(\w+)\)', native)
     assert len(all_guards) == 38, all_guards
     guards = [(addr, name) for addr, name in all_guards if name.endswith('115') == modern]
-    loader = ('0x11c060', 'map_load_guard115') if modern else ('0x10c0d0', 'map_load_guard')
+    loader = ('0x11c250', 'map_load_guard115') if modern else ('0x10c0d0', 'map_load_guard')
     assert len(guards) == 19 and loader in guards, guards
     assert len({addr for addr, name in guards}) == 19
     for addr, name in guards:
@@ -84,9 +84,9 @@ if len(sys.argv) > 1:
         assert at(int(addr, 16), len(raw)) == raw, name
     print(f'PASS: exact {label} EXE and all 18 native contract guards, the campaign map loader guard, and four hook entries.')
     step_windows = [
-        (0x68ad1, 'step_default'), (0x67945, 'step_compare115'),
-        (0x67951, 'step_lea115'), (0x67958, 'step_original115'),
-        (0x6795d, 'step_failure115'), (0x2505ab, 'step_log_nonmodal'),
+        (0x68ae1, 'step_default'), (0x67955, 'step_compare115'),
+        (0x67961, 'step_lea115'), (0x67968, 'step_original115'),
+        (0x6796d, 'step_failure115'), (0x250f3b, 'step_log_nonmodal'),
     ] if modern else [
         (0x661d3, 'step_default'), (0x65773, 'step_compare114'),
         (0x65783, 'step_lea114'), (0x6578a, 'step_original114'),
@@ -98,7 +98,7 @@ if len(sys.argv) > 1:
         data = native_array(name)
         assert at(addr, len(data)) == data, (hex(addr), name)
     message = b'[Error][Mapgen] Generation hit the step limit (%d steps) on seed %u. Failing this building.\n\0'
-    assert at(0x7dd6d0 if modern else 0x73af20, len(message)) == message
+    assert at(0x7e1810 if modern else 0x73af20, len(message)) == message
     print(f'PASS: exact {label} mapgen step-limit report, native failure stores and log routing guards.')
 
 kernel = C.WinDLL('kernel32', use_last_error=True)
@@ -124,7 +124,7 @@ try:
         ('114-B', body,
          '41 54 48 83 ec 60 41 89 d0 41 89 cc 44 89 64 24 4c 48 b8',
          'ff d0 44 89 e0 8b 54 24 4c c1 e2 08 09 d0 48 83 c4 60 41 5c c3', ''),
-        ('115', body115,
+        ('116', body115,
          '41 54 48 83 ec 60 41 89 d0 41 89 cb 44 89 5c 24 50 48 b8',
          'ff d0 44 89 d8 8b 54 24 50 c1 e2 08 09 d0 48 83 c4 60 41 5c c3', '115'),
     ]:
@@ -144,7 +144,7 @@ try:
         for name, delta in [('capacity_original',21),('capacity_patch',28)]:
             instruction = native_array(name + suffix)
             assert len(instruction) == (4 if suffix else 3)
-            # Preserve the nonvolatile R15 register in the 115 wrapper.
+            # Preserve the nonvolatile R15 register in the 116 wrapper.
             prefix = bytes.fromhex('41 57 41 89 cf' if suffix else '89 c8')
             tail = bytes.fromhex('44 89 f8 41 5f c3' if suffix else 'c3')
             cap_func = C.CFUNCTYPE(C.c_int, C.c_int)(executable(prefix + instruction + tail))
