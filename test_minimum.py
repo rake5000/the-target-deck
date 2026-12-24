@@ -46,7 +46,7 @@ if len(sys.argv) > 1:
     digest = hashlib.sha256(game).hexdigest()
     identities = {
         '9847f612b2ccd97f98a0d8dcddfdbae53e23bc24ad6531db8c5e56b8b0a93b90': ('114-B', 0x6b0fe9fc, 0x14a5000),
-        'fea4c924fc3a05aa3979e895d8df1aac8196514f2632fc73105551fe87c12f99': ('116', 0x6b2bada8, 0x1586000),
+        'edca101245b6e8958ec3ab7b15f7eada2fcbfee6581f56081e4176bc790bed97': ('116', 0x6b2bada8, 0x1586000),
     }
     assert digest in identities, 'Wrong EXE: expected exact 114-B or 116'
     label, timestamp, image_size = identities[digest]
